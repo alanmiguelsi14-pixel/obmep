@@ -1,0 +1,2892 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OBMEP Gouveia/MG — Painel Analítico de Premiados</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-root: #000000;
+    --bg-base: #0A0A0A;
+    --bg-surface: #111111;
+    --bg-elevated: #171717;
+    --bg-hover: #1E1E1E;
+    --border-subtle: #1F1F1F;
+    --border-default: #262626;
+    --border-strong: #404040;
+    --text-primary: #F5F5F5;
+    --text-secondary: #A3A3A3;
+    --text-muted: #737373;
+    --ui-accent: #FFFFFF;
+    --font-display: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+    --font-sans: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+    --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+    --radius-sm: 4px;
+    --radius-md: 8px;
+    --radius-lg: 12px;
+    --transition-fast: 160ms cubic-bezier(0.22, 1, 0.36, 1);
+    --transition-med: 320ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+
+  html {
+    background: var(--bg-root);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--bg-base);
+    position: relative;
+    overflow-x: hidden;
+    line-height: 1.5;
+  }
+
+  /* Subtle animated monochrome grid background */
+  #bg-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.45;
+  }
+
+  .app-shell {
+    position: relative;
+    z-index: 1;
+    max-width: 1380px;
+    margin: 0 auto;
+    padding: 0 20px 64px;
+  }
+
+  /* Accessibility focus */
+  :focus-visible {
+    outline: 2px solid var(--ui-accent);
+    outline-offset: 2px;
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    border: 0;
+  }
+
+  /* Top Navigation / Masthead */
+  .masthead {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 18px 0;
+    border-bottom: 1px solid var(--border-default);
+  }
+
+  .masthead-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .masthead-badge {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 4px 8px;
+    border: 1px solid var(--border-strong);
+    color: var(--text-primary);
+    background: var(--bg-surface);
+    border-radius: var(--radius-sm);
+  }
+
+  .masthead-meta {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--text-secondary);
+  }
+
+  .masthead-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .nav-link {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    text-decoration: none;
+    padding: 6px 10px;
+    border-radius: var(--radius-sm);
+    border: 1px solid transparent;
+    transition: color var(--transition-fast), border-color var(--transition-fast), background var(--transition-fast);
+  }
+
+  .nav-link:hover {
+    color: var(--text-primary);
+    background: var(--bg-elevated);
+    border-color: var(--border-default);
+  }
+
+  /* Hero */
+  .hero {
+    padding: 36px 0 28px;
+    border-bottom: 1px solid var(--border-default);
+  }
+
+  .hero-kicker {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+    margin: 0 0 10px;
+  }
+
+  .hero-title {
+    font-family: var(--font-display);
+    font-size: clamp(28px, 4.2vw, 48px);
+    font-weight: 700;
+    line-height: 1.08;
+    letter-spacing: -0.025em;
+    margin: 0 0 12px;
+    color: var(--text-primary);
+  }
+
+  .hero-subtitle {
+    max-width: 780px;
+    font-size: 15px;
+    color: var(--text-secondary);
+    margin: 0 0 24px;
+  }
+
+  .hero-combined-pill {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 14px;
+    margin-bottom: 22px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-md);
+    font-size: 13px;
+    color: var(--text-secondary);
+  }
+
+  .hero-combined-pill strong {
+    color: var(--text-primary);
+    font-family: var(--font-mono);
+  }
+
+  /* KPI Grid */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+    gap: 12px;
+  }
+
+  .kpi-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-md);
+    padding: 16px;
+    position: relative;
+    transition: transform var(--transition-fast), border-color var(--transition-fast), background var(--transition-fast);
+  }
+
+  .kpi-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--border-strong);
+    background: var(--bg-elevated);
+  }
+
+  .kpi-label {
+    font-size: 11px;
+    font-family: var(--font-mono);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-secondary);
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .kpi-value {
+    font-family: var(--font-display);
+    font-size: 30px;
+    font-weight: 700;
+    line-height: 1.1;
+    color: var(--text-primary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .kpi-sub {
+    margin-top: 6px;
+    font-size: 12px;
+    color: var(--text-secondary);
+    font-family: var(--font-mono);
+  }
+
+  .kpi-medals-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 6px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+  }
+
+  /* Sticky Global Filters */
+  .filters-bar {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: rgba(10, 10, 10, 0.94);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border-default);
+    padding: 14px 0;
+    margin-bottom: 28px;
+  }
+
+  .filters-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+
+  .source-switch {
+    display: inline-flex;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-md);
+    padding: 3px;
+    gap: 3px;
+  }
+
+  .seg-btn {
+    appearance: none;
+    border: none;
+    background: transparent;
+    color: var(--text-secondary);
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 600;
+    padding: 6px 14px;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background var(--transition-fast), color var(--transition-fast);
+  }
+
+  .seg-btn:hover { color: var(--text-primary); }
+
+  .seg-btn.active {
+    background: var(--ui-accent);
+    color: var(--bg-root);
+  }
+
+  .filters-status {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .results-counter {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--text-secondary);
+    padding: 5px 10px;
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-sm);
+    background: var(--bg-surface);
+  }
+
+  .results-counter strong {
+    color: var(--text-primary);
+  }
+
+  .btn {
+    appearance: none;
+    background: var(--bg-surface);
+    color: var(--text-primary);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-sm);
+    padding: 6px 12px;
+    font-family: var(--font-sans);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast), transform var(--transition-fast);
+  }
+
+  .btn:hover {
+    background: var(--bg-elevated);
+    border-color: var(--border-strong);
+  }
+
+  .btn:active { transform: scale(0.98); }
+
+  .btn.active {
+    background: var(--ui-accent);
+    color: var(--bg-root);
+    border-color: var(--ui-accent);
+  }
+
+  .filters-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 10px;
+    align-items: end;
+  }
+
+  .filter-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    position: relative;
+  }
+
+  .filter-field label {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-secondary);
+  }
+
+  .filter-field select,
+  .filter-field input {
+    width: 100%;
+    background: var(--bg-surface);
+    color: var(--text-primary);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-sm);
+    padding: 7px 10px;
+    font-family: var(--font-sans);
+    font-size: 13px;
+    transition: border-color var(--transition-fast), background var(--transition-fast);
+  }
+
+  .filter-field select:hover,
+  .filter-field input:hover {
+    border-color: var(--border-strong);
+  }
+
+  .filter-range-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+
+  .filter-quick-row {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+
+  /* Autocomplete */
+  .autocomplete-wrap {
+    position: relative;
+  }
+
+  .autocomplete-list {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    right: 0;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    max-height: 290px;
+    overflow-y: auto;
+    z-index: 60;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.75);
+    display: none;
+  }
+
+  .autocomplete-list.open { display: block; }
+
+  .autocomplete-header {
+    padding: 6px 10px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text-secondary);
+    border-bottom: 1px solid var(--border-default);
+    background: var(--bg-surface);
+  }
+
+  .autocomplete-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    text-align: left;
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid var(--border-subtle);
+    color: var(--text-primary);
+    padding: 8px 10px;
+    font-size: 13px;
+    cursor: pointer;
+    transition: background var(--transition-fast);
+  }
+
+  .autocomplete-item:hover,
+  .autocomplete-item.focused {
+    background: var(--bg-hover);
+  }
+
+  .autocomplete-item mark {
+    background: var(--ui-accent);
+    color: var(--bg-root);
+    padding: 0 2px;
+    border-radius: 2px;
+    font-weight: 600;
+  }
+
+  .autocomplete-meta {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text-secondary);
+    white-space: nowrap;
+  }
+
+  /* Sections */
+  .section {
+    margin-bottom: 44px;
+  }
+
+  .section-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border-default);
+  }
+
+  .section-title {
+    font-family: var(--font-display);
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    margin: 0;
+  }
+
+  .section-subtitle {
+    font-size: 13px;
+    color: var(--text-secondary);
+    margin: 0;
+  }
+
+  /* Charts Grid */
+  .charts-grid {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: 16px;
+  }
+
+  .chart-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-md);
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    transition: border-color var(--transition-fast);
+  }
+
+  .chart-card:hover { border-color: var(--border-strong); }
+
+  .col-12 { grid-column: span 12; }
+  .col-8 { grid-column: span 8; }
+  .col-6 { grid-column: span 6; }
+  .col-4 { grid-column: span 4; }
+
+  @media (max-width: 1024px) {
+    .col-8, .col-6, .col-4 { grid-column: span 12; }
+  }
+
+  .chart-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .chart-title {
+    font-family: var(--font-display);
+    font-size: 16px;
+    font-weight: 600;
+    margin: 0;
+    color: var(--text-primary);
+  }
+
+  .chart-desc {
+    font-size: 12px;
+    color: var(--text-secondary);
+    margin: 2px 0 0;
+  }
+
+  .chart-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+  }
+
+  .chart-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+    font-size: 12px;
+    color: var(--text-secondary);
+  }
+
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: transparent;
+    border: 1px solid transparent;
+    padding: 2px 6px;
+    border-radius: var(--radius-sm);
+    color: var(--text-secondary);
+    font-family: var(--font-sans);
+    font-size: 12px;
+    cursor: pointer;
+    transition: color var(--transition-fast), border-color var(--transition-fast), opacity var(--transition-fast);
+  }
+
+  .legend-item:hover {
+    color: var(--text-primary);
+    border-color: var(--border-default);
+  }
+
+  .legend-item.inactive {
+    opacity: 0.4;
+    text-decoration: line-through;
+  }
+
+  .legend-swatch {
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    display: inline-block;
+    flex-shrink: 0;
+  }
+
+  .chart-svg-wrap {
+    width: 100%;
+    overflow-x: auto;
+    position: relative;
+  }
+
+  svg.viz-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+
+  .viz-bar, .viz-slice, .viz-point {
+    cursor: pointer;
+    transition: opacity var(--transition-fast), transform var(--transition-fast);
+  }
+
+  .viz-bar:hover, .viz-slice:hover { opacity: 0.85; }
+
+  .viz-draw-bar {
+    transform-box: fill-box;
+    transform-origin: bottom;
+    animation: barRise 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .viz-draw-hbar {
+    transform-box: fill-box;
+    transform-origin: left;
+    animation: barGrowX 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  @keyframes barRise {
+    from { transform: scaleY(0); opacity: 0.2; }
+    to { transform: scaleY(1); opacity: 1; }
+  }
+
+  @keyframes barGrowX {
+    from { transform: scaleX(0); opacity: 0.2; }
+    to { transform: scaleX(1); opacity: 1; }
+  }
+
+  .disclaimer-box {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text-secondary);
+    border: 1px dashed var(--border-strong);
+    background: var(--bg-base);
+    padding: 8px 10px;
+    border-radius: var(--radius-sm);
+  }
+
+  /* Data badges (color only inside data marks) */
+  .award-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--bg-base);
+    border: 1px solid currentColor;
+    white-space: nowrap;
+  }
+
+  .award-badge.estadual {
+    border-style: dashed;
+  }
+
+  .level-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 500;
+    padding: 2px 7px;
+    border-radius: var(--radius-sm);
+    background: var(--bg-base);
+    border: 1px solid currentColor;
+    white-space: nowrap;
+  }
+
+  .school-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    display: inline-block;
+    flex-shrink: 0;
+  }
+
+  /* Estadual dedicated section */
+  .estadual-panel {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-lg);
+    padding: 22px;
+  }
+
+  .estadual-tag {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    padding: 3px 8px;
+    border: 1px dashed var(--border-strong);
+    color: var(--text-primary);
+    border-radius: var(--radius-sm);
+  }
+
+  /* Premiações section */
+  .awards-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+    padding: 12px 14px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-md);
+  }
+
+  .awards-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .awards-controls select {
+    background: var(--bg-base);
+    color: var(--text-primary);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-sm);
+    padding: 6px 10px;
+    font-size: 13px;
+  }
+
+  .checkbox-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    color: var(--text-secondary);
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-md);
+    background: var(--bg-surface);
+  }
+
+  table.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    text-align: left;
+  }
+
+  .data-table th {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-secondary);
+    padding: 11px 14px;
+    border-bottom: 1px solid var(--border-default);
+    background: var(--bg-elevated);
+    white-space: nowrap;
+  }
+
+  .data-table td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border-subtle);
+    vertical-align: middle;
+  }
+
+  .data-table tbody tr {
+    transition: background var(--transition-fast);
+  }
+
+  .data-table tbody tr:hover {
+    background: var(--bg-hover);
+  }
+
+  .link-btn {
+    appearance: none;
+    background: none;
+    border: none;
+    padding: 0;
+    color: var(--text-primary);
+    font: inherit;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+    text-decoration: underline;
+    text-decoration-color: var(--border-strong);
+    text-underline-offset: 3px;
+    transition: text-decoration-color var(--transition-fast);
+  }
+
+  .link-btn:hover {
+    text-decoration-color: var(--ui-accent);
+  }
+
+  .year-group-header {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-primary);
+    background: var(--bg-elevated);
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border-default);
+    display: flex;
+    justify-content: space-between;
+  }
+
+  /* Expandable school groups */
+  .school-accordion {
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-md);
+    background: var(--bg-surface);
+    margin-bottom: 10px;
+    overflow: hidden;
+  }
+
+  .school-accordion summary {
+    list-style: none;
+    cursor: pointer;
+    padding: 14px 16px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: var(--bg-surface);
+    transition: background var(--transition-fast);
+  }
+
+  .school-accordion summary:hover { background: var(--bg-elevated); }
+
+  .school-accordion summary::-webkit-details-marker { display: none; }
+
+  .school-accordion-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 600;
+    font-size: 15px;
+  }
+
+  .school-accordion-stats {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--text-secondary);
+  }
+
+  /* Student sequence cards (Por nome) */
+  .student-seq-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 12px;
+  }
+
+  .student-seq-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-md);
+    padding: 14px;
+    transition: border-color var(--transition-fast), transform var(--transition-fast);
+  }
+
+  .student-seq-card:hover {
+    border-color: var(--border-strong);
+    transform: translateY(-1px);
+  }
+
+  .student-seq-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .student-seq-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .student-seq-item {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--text-secondary);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 8px;
+    background: var(--bg-base);
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-subtle);
+  }
+
+  /* Schools Section */
+  .schools-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 14px;
+  }
+
+  .school-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-md);
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    cursor: pointer;
+    text-align: left;
+    color: inherit;
+    font: inherit;
+    transition: border-color var(--transition-fast), transform var(--transition-fast), background var(--transition-fast);
+  }
+
+  .school-card:hover {
+    border-color: var(--ui-accent);
+    background: var(--bg-elevated);
+    transform: translateY(-2px);
+  }
+
+  .school-card-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .school-card-name {
+    font-family: var(--font-display);
+    font-size: 15px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .school-card-metrics {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    padding: 10px;
+    background: var(--bg-base);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+  }
+
+  .school-metric-val {
+    font-family: var(--font-display);
+    font-size: 20px;
+    font-weight: 700;
+  }
+
+  .school-metric-lbl {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+  }
+
+  /* Empty State */
+  .empty-state {
+    padding: 40px 20px;
+    text-align: center;
+    border: 1px dashed var(--border-strong);
+    border-radius: var(--radius-md);
+    background: var(--bg-surface);
+    color: var(--text-secondary);
+  }
+
+  /* Tooltip */
+  .chart-tooltip {
+    position: fixed;
+    pointer-events: none;
+    z-index: 120;
+    background: rgba(17, 17, 17, 0.96);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    padding: 8px 10px;
+    font-size: 12px;
+    color: var(--text-primary);
+    box-shadow: 0 12px 30px rgba(0,0,0,0.8);
+    max-width: 280px;
+    opacity: 0;
+    transition: opacity 100ms ease;
+  }
+
+  .chart-tooltip.visible { opacity: 1; }
+
+  /* Student Profile Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.8);
+    backdrop-filter: blur(4px);
+    z-index: 100;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  .modal-backdrop.open {
+    display: flex;
+    animation: fadeIn 180ms ease-out;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  .modal-panel {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-lg);
+    width: 100%;
+    max-width: 760px;
+    max-height: 88vh;
+    overflow-y: auto;
+    padding: 24px;
+    position: relative;
+    animation: slideUp 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(16px) scale(0.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .modal-close {
+    position: sticky;
+    top: 0;
+    float: right;
+    background: var(--bg-elevated);
+    color: var(--text-primary);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    padding: 6px 10px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    cursor: pointer;
+  }
+
+  .modal-close:hover {
+    background: var(--ui-accent);
+    color: var(--bg-root);
+  }
+
+  .profile-block {
+    margin-top: 20px;
+    padding: 16px;
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-md);
+    background: var(--bg-base);
+  }
+
+  .profile-timeline {
+    list-style: none;
+    margin: 12px 0 0;
+    padding: 0 0 0 16px;
+    border-left: 1px solid var(--border-strong);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .profile-timeline li {
+    position: relative;
+    padding-left: 8px;
+  }
+
+  .profile-timeline li::before {
+    content: '';
+    position: absolute;
+    left: -20px;
+    top: 7px;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--ui-accent);
+  }
+
+  /* Scroll Reveal */
+  .reveal {
+    opacity: 0;
+    transform: translateY(14px);
+    transition: opacity 420ms cubic-bezier(0.22, 1, 0.36, 1), transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .reveal.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* Footer */
+  .footer {
+    margin-top: 56px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border-default);
+    font-size: 12px;
+    color: var(--text-secondary);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .footer a {
+    color: var(--text-primary);
+    text-underline-offset: 3px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.001ms !important;
+      scroll-behavior: auto !important;
+    }
+    .reveal { opacity: 1; transform: none; }
+  }
+</style>
+</head>
+<body>
+<canvas id="bg-canvas" aria-hidden="true"></canvas>
+<div id="chart-tooltip" class="chart-tooltip" role="status" aria-live="polite"></div>
+
+<div class="app-shell">
+  <header class="masthead">
+    <div class="masthead-brand">
+      <span class="masthead-badge">OBMEP · Gouveia/MG</span>
+      <span class="masthead-meta">Painel Editorial de Premiados</span>
+    </div>
+    <nav class="masthead-nav" aria-label="Navegação principal">
+      <a class="nav-link" href="#secao-graficos">Gráficos</a>
+      <a class="nav-link" href="#secao-estadual">Premiação Estadual</a>
+      <a class="nav-link" href="#secao-premiacoes">Premiações</a>
+      <a class="nav-link" href="#secao-escolas">Escolas</a>
+    </nav>
+  </header>
+
+  <section class="hero reveal is-visible" aria-labelledby="hero-title">
+    <p class="hero-kicker">Análise histórica · Dados oficiais fornecidos</p>
+    <h1 id="hero-title" class="hero-title">Premiados da OBMEP em Gouveia/MG</h1>
+    <p class="hero-subtitle">
+      Exploração interativa das premiações nacionais (2005–2019 e 2021–2025; sem edição em 2020) e da premiação estadual em conjunto separado. Clique em qualquer gráfico, legenda, escola ou nome para filtrar e inspecionar perfis.
+    </p>
+
+    <div id="combined-summary-pill" class="hero-combined-pill"></div>
+    <div id="hero-kpis" class="kpi-grid"></div>
+  </section>
+
+  <!-- Global Sticky Filters -->
+  <section class="filters-bar" aria-label="Filtros globais">
+    <div class="filters-top">
+      <div class="source-switch" role="group" aria-label="Fonte de dados">
+        <button type="button" class="seg-btn active" data-source="nacional" id="btn-source-nacional">Nacional</button>
+        <button type="button" class="seg-btn" data-source="estadual" id="btn-source-estadual">Estadual</button>
+      </div>
+      <div class="filters-status">
+        <div class="results-counter" id="results-counter"></div>
+        <button type="button" class="btn" id="btn-only-medals">Só medalhas</button>
+        <button type="button" class="btn" id="btn-clear-filters">Limpar filtros</button>
+      </div>
+    </div>
+
+    <div class="filters-grid">
+      <div class="filter-field autocomplete-wrap">
+        <label for="search-name">Buscar aluno (sem acento/caixa)</label>
+        <input id="search-name" type="search" placeholder="Ex: Lucas, Gonçalves..." autocomplete="off" aria-autocomplete="list" aria-controls="autocomplete-list">
+        <div id="autocomplete-list" class="autocomplete-list" role="listbox"></div>
+      </div>
+
+      <div class="filter-field">
+        <label>Edição (De / Até)</label>
+        <div class="filter-range-row">
+          <select id="filter-year-from" aria-label="Edição inicial"></select>
+          <select id="filter-year-to" aria-label="Edição final"></select>
+        </div>
+      </div>
+
+      <div class="filter-field">
+        <label for="filter-level">Nível</label>
+        <select id="filter-level">
+          <option value="all">Todos os níveis</option>
+          <option value="1">Nível 1</option>
+          <option value="2">Nível 2</option>
+          <option value="3">Nível 3</option>
+        </select>
+      </div>
+
+      <div class="filter-field">
+        <label for="filter-award">Prêmio</label>
+        <select id="filter-award">
+          <option value="all">Todos os prêmios</option>
+          <option value="Ouro">Ouro</option>
+          <option value="Prata">Prata</option>
+          <option value="Bronze">Bronze</option>
+          <option value="Menção Honrosa">Menção Honrosa</option>
+        </select>
+      </div>
+
+      <div class="filter-field">
+        <label for="filter-school">Escola</label>
+        <select id="filter-school"></select>
+      </div>
+
+      <div class="filter-field">
+        <label for="filter-sex">Sexo (estimado)</label>
+        <select id="filter-sex">
+          <option value="all">Todos</option>
+          <option value="Feminino">Feminino</option>
+          <option value="Masculino">Masculino</option>
+          <option value="Não identificado">Não identificado</option>
+        </select>
+      </div>
+    </div>
+  </section>
+
+  <!-- Interactive Charts -->
+  <section id="secao-graficos" class="section reveal">
+    <div class="section-header">
+      <div>
+        <h2 class="section-title">Gráficos Interativos (<span id="charts-source-label">Premiação Nacional</span>)</h2>
+        <p class="section-subtitle">Clique em barras, fatias ou legendas para filtrar o painel inteiro.</p>
+      </div>
+    </div>
+
+    <div class="charts-grid">
+      <article class="chart-card col-12">
+        <div class="chart-head">
+          <div>
+            <h3 class="chart-title">Evolução por edição</h3>
+            <p class="chart-desc">Empilhado por prêmio · 2020 marcado como "sem edição" (não houve prova)</p>
+          </div>
+          <div class="chart-controls">
+            <button type="button" class="btn active" data-mode-target="timeline" data-mode="count">Contagem</button>
+            <button type="button" class="btn" data-mode-target="timeline" data-mode="percent">Percentual (%)</button>
+          </div>
+        </div>
+        <div class="chart-legend" id="legend-awards"></div>
+        <div class="chart-svg-wrap" id="chart-timeline"></div>
+      </article>
+
+      <article class="chart-card col-4">
+        <div class="chart-head">
+          <div>
+            <h3 class="chart-title">Distribuição por prêmio</h3>
+            <p class="chart-desc">Clique para filtrar por prêmio</p>
+          </div>
+          <div class="chart-controls">
+            <button type="button" class="btn active" data-mode-target="award" data-mode="count">Contagem</button>
+            <button type="button" class="btn" data-mode-target="award" data-mode="percent">%</button>
+          </div>
+        </div>
+        <div class="chart-svg-wrap" id="chart-award"></div>
+      </article>
+
+      <article class="chart-card col-4">
+        <div class="chart-head">
+          <div>
+            <h3 class="chart-title">Distribuição por nível</h3>
+            <p class="chart-desc">Clique para filtrar por nível</p>
+          </div>
+          <div class="chart-controls">
+            <button type="button" class="btn active" data-mode-target="level" data-mode="count">Contagem</button>
+            <button type="button" class="btn" data-mode-target="level" data-mode="percent">%</button>
+          </div>
+        </div>
+        <div class="chart-svg-wrap" id="chart-level"></div>
+      </article>
+
+      <article class="chart-card col-4">
+        <div class="chart-head">
+          <div>
+            <h3 class="chart-title">Distribuição por sexo (estimado)</h3>
+            <p class="chart-desc">Clique para filtrar por sexo estimado</p>
+          </div>
+          <div class="chart-controls">
+            <button type="button" class="btn active" data-mode-target="sex" data-mode="count">Contagem</button>
+            <button type="button" class="btn" data-mode-target="sex" data-mode="percent">%</button>
+          </div>
+        </div>
+        <div class="chart-svg-wrap" id="chart-sex"></div>
+        <div class="disclaimer-box">Sexo estimado a partir do primeiro nome; pode conter erros.</div>
+      </article>
+
+      <article class="chart-card col-7" style="grid-column: span 7;">
+        <div class="chart-head">
+          <div>
+            <h3 class="chart-title">Premiações por escola</h3>
+            <p class="chart-desc">Alterne entre total acumulado e evolução por ano</p>
+          </div>
+          <div class="chart-controls">
+            <button type="button" class="btn active" data-mode-target="school" data-mode="total">Total</button>
+            <button type="button" class="btn" data-mode-target="school" data-mode="yearly">Evolução anual</button>
+          </div>
+        </div>
+        <div class="chart-legend" id="legend-schools"></div>
+        <div class="chart-svg-wrap" id="chart-school"></div>
+      </article>
+
+      <article class="chart-card col-5" style="grid-column: span 5;">
+        <div class="chart-head">
+          <div>
+            <h3 class="chart-title">Top alunos por nº de premiações</h3>
+            <p class="chart-desc">Clique no aluno para abrir o perfil completo</p>
+          </div>
+        </div>
+        <div class="chart-svg-wrap" id="chart-top-students"></div>
+      </article>
+    </div>
+  </section>
+
+  <!-- Dedicated Estadual Section -->
+  <section id="secao-estadual" class="section reveal">
+    <div class="section-header">
+      <div>
+        <h2 class="section-title">Premiação Estadual <span class="estadual-tag">Conjunto separado</span></h2>
+        <p class="section-subtitle">Dados exclusivos de gouveia_obmep_premiacao_estadual.csv — nunca somados aos totais da premiação nacional.</p>
+      </div>
+      <button type="button" class="btn" id="btn-jump-estadual-filter">Filtrar lista principal para Estadual</button>
+    </div>
+
+    <div class="estadual-panel">
+      <div id="estadual-kpis" class="kpi-grid" style="margin-bottom: 18px;"></div>
+      <article class="chart-card">
+        <div class="chart-head">
+          <div>
+            <h3 class="chart-title">Premiação Estadual por edição</h3>
+            <p class="chart-desc">Mesmas cores dos prêmios, diferenciadas por padrão hachurado e contorno tracejado</p>
+          </div>
+        </div>
+        <div class="chart-svg-wrap" id="chart-estadual-timeline"></div>
+      </article>
+    </div>
+  </section>
+
+  <!-- Premiações List Section -->
+  <section id="secao-premiacoes" class="section reveal">
+    <div class="section-header">
+      <div>
+        <h2 class="section-title">Premiações</h2>
+        <p class="section-subtitle">Alterne entre visão geral, agrupamento por escola ou sequência por aluno.</p>
+      </div>
+    </div>
+
+    <div class="awards-toolbar">
+      <div class="source-switch" role="tablist" aria-label="Modo de visualização de premiações">
+        <button type="button" class="seg-btn active" role="tab" aria-selected="true" data-list-mode="geral">Geral</button>
+        <button type="button" class="seg-btn" role="tab" aria-selected="false" data-list-mode="escola">Por escola</button>
+        <button type="button" class="seg-btn" role="tab" aria-selected="false" data-list-mode="nome">Por nome</button>
+      </div>
+
+      <div class="awards-controls">
+        <label for="sort-select" class="sr-only">Ordenação</label>
+        <select id="sort-select" aria-label="Ordenar premiações">
+          <option value="year-desc">Ano (mais recente)</option>
+          <option value="year-asc">Ano (mais antigo)</option>
+          <option value="name-asc">Nome (A–Z)</option>
+          <option value="name-desc">Nome (Z–A)</option>
+          <option value="award-desc">Prêmio (Ouro &gt; Prata &gt; Bronze &gt; Menção)</option>
+          <option value="count-desc">Nº de premiações (maior)</option>
+          <option value="school-asc">Escola (A–Z)</option>
+          <option value="level-asc">Nível (1 → 3)</option>
+        </select>
+
+        <label class="checkbox-label">
+          <input type="checkbox" id="group-by-year">
+          Agrupar por ano
+        </label>
+      </div>
+    </div>
+
+    <div id="awards-container"></div>
+  </section>
+
+  <!-- Escolas Section -->
+  <section id="secao-escolas" class="section reveal">
+    <div class="section-header">
+      <div>
+        <h2 class="section-title">Escolas de Gouveia/MG</h2>
+        <p class="section-subtitle">Grafias unificadas (ex.: "ESCOLA ESTADUAL JOVIANO DE AGUIAR" → "EE Joviano de Aguiar"). Clique em um cartão para filtrar a escola.</p>
+      </div>
+    </div>
+
+    <div id="schools-nacional-grid" class="schools-grid"></div>
+
+    <div style="margin-top: 28px;">
+      <h3 class="chart-title" style="margin-bottom: 12px;">Contagem Estadual por Escola <span class="estadual-tag">Separado da nacional</span></h3>
+      <div id="schools-estadual-grid" class="schools-grid"></div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div>
+      <strong>Fonte:</strong> OBMEP / IMPA (<a href="https://premiacao.obmep.org.br" target="_blank" rel="noopener noreferrer">premiacao.obmep.org.br</a>). Os dados exibidos provêm exclusivamente das bases CSV fornecidas.
+    </div>
+    <div>
+      Sexo estimado a partir do primeiro nome; pode conter erros. · Gerado em <span id="gen-date"></span>.
+    </div>
+  </footer>
+</div>
+
+<!-- Student Profile Modal -->
+<div id="student-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-student-name">
+  <div class="modal-panel" tabindex="-1">
+    <button type="button" class="modal-close" id="modal-close-btn" aria-label="Fechar perfil">Fechar (Esc)</button>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  // =========================================================================
+  // 1. EMBEDDED RAW DATA (verbatim from CSVs, zero hardcoded counts)
+  // =========================================================================
+  const RAW_NACIONAL = [{"edicao": 2005, "nivel": 1, "nome": "JARDEL GOMES DE DEUS", "escola": "ESCOLA ESTADUAL JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2005, "nivel": 1, "nome": "LUCAS DE PAULO DE SOUZA", "escola": "ESCOLA ESTADUAL JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2005, "nivel": 1, "nome": "SARAH REGINA GONCALVES BRANDAO", "escola": "ESCOLA ESTADUAL JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2005, "nivel": 1, "nome": "VINICIUS HILARIO MORAIS SILVA", "escola": "ESCOLA ESTADUAL JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2005, "nivel": 2, "nome": "AMADEUS DORIA ALVES PEREIRA", "escola": "ESCOLA ESTADUAL JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2005, "nivel": 2, "nome": "DEBORA MOREIRA COSTA", "escola": "ESCOLA ESTADUAL JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2006, "nivel": 1, "nome": "ALEX DE JESUS PAULINO", "escola": "ESCOLA ESTADUAL JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2006, "nivel": 1, "nome": "ALISSON SALES MIRANDA", "escola": "ESCOLA ESTADUAL JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2006, "nivel": 1, "nome": "AMANDA DA SILVA", "escola": "ESCOLA ESTADUAL JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2006, "nivel": 1, "nome": "AMAURI RIBAS", "escola": "ESCOLA ESTADUAL JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2006, "nivel": 1, "nome": "RAFAEL ANTONIO DO NASCIMENTO", "escola": "ESCOLA ESTADUAL JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2006, "nivel": 1, "nome": "THAIS TRINDADE", "escola": "ESCOLA ESTADUAL JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2006, "nivel": 2, "nome": "DANIELLI DA SILVA MOURA", "escola": "ESCOLA ESTADUAL JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2006, "nivel": 2, "nome": "JARDEL GOMES DE DEUS", "escola": "ESCOLA ESTADUAL JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2006, "nivel": 2, "nome": "RODRIGO DA SILVA ARAUJO", "escola": "ESCOLA ESTADUAL JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2006, "nivel": 2, "nome": "SARAH REGINA GONCALVES BRANDAO", "escola": "ESCOLA ESTADUAL JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2006, "nivel": 2, "nome": "SEBASTIAO WILLIAN SILVA", "escola": "ESCOLA ESTADUAL JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2006, "nivel": 3, "nome": "ANA PAULA DOS SANTOS", "escola": "ESCOLA ESTADUAL JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2006, "nivel": 3, "nome": "ANDERSON DE JESUS DAS DORES", "escola": "ESCOLA ESTADUAL JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2006, "nivel": 3, "nome": "ANGELO RAFAEL MACHADO", "escola": "ESCOLA ESTADUAL JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2006, "nivel": 3, "nome": "BIANCA COELHO REIS", "escola": "ESCOLA ESTADUAL JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2006, "nivel": 3, "nome": "CARLOS DAVIDSON DA SILVA", "escola": "ESCOLA ESTADUAL JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2006, "nivel": 3, "nome": "FRANCIS JUNIOR MIRANDA ALVES", "escola": "ESCOLA ESTADUAL JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2006, "nivel": 3, "nome": "GUSTAVO CESAR MOREIRA", "escola": "ESCOLA ESTADUAL JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2006, "nivel": 3, "nome": "HELAINE CRISTINA DOS SANTOS", "escola": "ESCOLA ESTADUAL JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2006, "nivel": 3, "nome": "JOSE VICENTE ANDRADE JUNIOR", "escola": "ESCOLA ESTADUAL JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2006, "nivel": 3, "nome": "JULIO CEZAR OTTONE", "escola": "ESCOLA ESTADUAL JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2006, "nivel": 3, "nome": "LEOCADIA VAGNA DA SILVEIRA", "escola": "ESCOLA ESTADUAL JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2006, "nivel": 3, "nome": "MAICON BRUNO ARAUJO", "escola": "ESCOLA ESTADUAL JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2007, "nivel": 2, "nome": "LUCAS DE PAULO DE SOUZA", "escola": "EE JOVIANO DE AGUIAR", "premio": "Prata"}, {"edicao": 2007, "nivel": 1, "nome": "AMANDA DA SILVA", "escola": "EE JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2007, "nivel": 1, "nome": "AMAURI RIBAS", "escola": "EE JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2007, "nivel": 1, "nome": "DAVIDSON BRUNO DA SILVA", "escola": "EE AUGUSTO AIRES DA MATA MACHADO", "premio": "Menção Honrosa"}, {"edicao": 2007, "nivel": 1, "nome": "LIDIANA MONTEIRO DUQUE", "escola": "EE AUGUSTO AIRES DA MATA MACHADO", "premio": "Menção Honrosa"}, {"edicao": 2007, "nivel": 1, "nome": "THAIS TRINDADE", "escola": "EE JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2007, "nivel": 2, "nome": "JARDEL GOMES DE DEUS", "escola": "EE JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2007, "nivel": 3, "nome": "BIANCA COELHO REIS", "escola": "EE JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2007, "nivel": 3, "nome": "CLARISSA DANIELA DO NASCIMENTO", "escola": "EE JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2008, "nivel": 1, "nome": "STELA LUCAS DOS SANTOS OLIVEIRA", "escola": "EE JOVIANO DE AGUIAR", "premio": "Bronze"}, {"edicao": 2008, "nivel": 2, "nome": "ALEX DE JESUS PAULINO", "escola": "EE JOVIANO DE AGUIAR", "premio": "Bronze"}, {"edicao": 2008, "nivel": 1, "nome": "CLARISSE LIMA SIMOES", "escola": "EE JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2008, "nivel": 1, "nome": "DAVIDSON BRUNO DA SILVA", "escola": "EE JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2008, "nivel": 1, "nome": "JOAO PEDRO DE SOUZA", "escola": "EE AUGUSTO AIRES DA MATA MACHADO", "premio": "Menção Honrosa"}, {"edicao": 2008, "nivel": 1, "nome": "JOAO VITOR COELHO REIS", "escola": "EE JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2008, "nivel": 1, "nome": "OTAVIO MIRANDA OLIVEIRA", "escola": "EE JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2008, "nivel": 2, "nome": "AMANDA DA SILVA", "escola": "EE JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2008, "nivel": 2, "nome": "CARLOS HUMBERTO DE SOUZA", "escola": "EE JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2008, "nivel": 2, "nome": "DAN QUENAZ MAGDYAN SILVA PIMENTEL", "escola": "EE JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2008, "nivel": 2, "nome": "DEYVISON CARLOS DE OLIVEIRA", "escola": "EE AUGUSTO AIRES DA MATA MACHADO", "premio": "Menção Honrosa"}, {"edicao": 2008, "nivel": 2, "nome": "THAIS TRINDADE", "escola": "EE JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2008, "nivel": 3, "nome": "ANA CAROLINA SCHMIT DE LIMA", "escola": "EE JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2008, "nivel": 3, "nome": "BRUNA LOYOLA BATISTA", "escola": "EE JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2008, "nivel": 3, "nome": "CAROLINA PAULA GONÇALVES DE OLIVEIRA", "escola": "EE JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2008, "nivel": 3, "nome": "JESSIKA CRISTINA LOPES", "escola": "EE JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2008, "nivel": 3, "nome": "LUCAS DE PAULO DE SOUZA", "escola": "EE JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2008, "nivel": 3, "nome": "VINICIUS PAULINO FIDELIS", "escola": "EE JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2009, "nivel": 1, "nome": "GUSTAVO SARAIVA SILVEIRA", "escola": "EE JOVIANO DE AGUIAR", "premio": "Bronze"}, {"edicao": 2009, "nivel": 1, "nome": "TULIO FERNANDES DE OLIVEIRA", "escola": "EE JOVIANO DE AGUIAR", "premio": "Bronze"}, {"edicao": 2009, "nivel": 2, "nome": "AMANDA DA SILVA", "escola": "EE JOVIANO DE AGUIAR", "premio": "Bronze"}, {"edicao": 2009, "nivel": 2, "nome": "OTAVIO MIRANDA OLIVEIRA", "escola": "EE JOVIANO DE AGUIAR", "premio": "Bronze"}, {"edicao": 2009, "nivel": 1, "nome": "ALVARO DE OLIVEIRA SANTOS", "escola": "EE JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2009, "nivel": 1, "nome": "ANA LUIZA GONCALVES", "escola": "EE JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2009, "nivel": 1, "nome": "CLARISSE LIMA SIMOES", "escola": "EE JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2009, "nivel": 1, "nome": "CLAUDIO ROBERTO DA CUNHA FILHO", "escola": "EE JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2009, "nivel": 1, "nome": "GUILHERME GARCIA OLIVEIRA", "escola": "EE JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2009, "nivel": 1, "nome": "VANESSA FIRMINO COSTA", "escola": "EE JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2009, "nivel": 2, "nome": "CARLOS HUMBERTO DE SOUZA", "escola": "EE JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2009, "nivel": 2, "nome": "DAVIDSON BRUNO DA SILVA", "escola": "EE JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2009, "nivel": 2, "nome": "WALACY LEON GONCALVES", "escola": "EE CIRO RIBAS", "premio": "Menção Honrosa"}, {"edicao": 2009, "nivel": 3, "nome": "ALEX DE JESUS PAULINO", "escola": "EE JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2009, "nivel": 3, "nome": "JARDEL GOMES DE DEUS", "escola": "EE JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2009, "nivel": 3, "nome": "LUCAS DE PAULO DE SOUZA", "escola": "EE JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2009, "nivel": 3, "nome": "MARIANA COSTA PAULA", "escola": "EE JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2009, "nivel": 3, "nome": "SABRINA DA SILVA LEAO", "escola": "EE JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2010, "nivel": 1, "nome": "CLAUDIO ROBERTO DA CUNHA FILHO", "escola": "EE JOVIANO DE AGUIAR", "premio": "Bronze"}, {"edicao": 2010, "nivel": 1, "nome": "AMANDA SIQUEIRA DUQUE", "escola": "EE AURELIO PIRES", "premio": "Menção Honrosa"}, {"edicao": 2010, "nivel": 1, "nome": "ANA LETICIA LOPES MOREIRA", "escola": "EE JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2010, "nivel": 1, "nome": "BARBARA APARECIDA ANDRADE ARAUJO", "escola": "EE AURELIO PIRES", "premio": "Menção Honrosa"}, {"edicao": 2010, "nivel": 1, "nome": "JULIA EDUARDA ARAUJO", "escola": "EE AUGUSTO AIRES DA MATA MACHADO", "premio": "Menção Honrosa"}, {"edicao": 2010, "nivel": 1, "nome": "LARISSA ESTEFANY VIEIRA DOS SANTOS", "escola": "EE JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2010, "nivel": 1, "nome": "LUIS FELIPE RODRIGUES PAULINO", "escola": "EE JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2010, "nivel": 1, "nome": "PALOMA DE OLIVEIRA MOURA", "escola": "EE JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2010, "nivel": 1, "nome": "PHELIPE DE MORAIS RODRIGUES", "escola": "EE AURELIO PIRES", "premio": "Menção Honrosa"}, {"edicao": 2010, "nivel": 1, "nome": "SAMIRA APARECIDA DA SILVA SANTOS", "escola": "EM JOAO BAIANO", "premio": "Menção Honrosa"}, {"edicao": 2010, "nivel": 1, "nome": "SOFIA AGUIAR CARVALHO FONSECA CRUZ", "escola": "EE JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2010, "nivel": 2, "nome": "ANA LUIZA GONCALVES", "escola": "EE JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2010, "nivel": 2, "nome": "CLARISSE LIMA SIMOES", "escola": "EE JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2010, "nivel": 2, "nome": "ELAINE GERALDA REIS", "escola": "EE JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2010, "nivel": 2, "nome": "GUSTAVO SARAIVA SILVEIRA", "escola": "EE JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2010, "nivel": 2, "nome": "JESSICA APARECIDA MEIRELES NUNES", "escola": "EE JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2010, "nivel": 2, "nome": "OTAVIO MIRANDA OLIVEIRA", "escola": "EE JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2010, "nivel": 2, "nome": "STELA LUCAS DOS SANTOS OLIVEIRA", "escola": "EE JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2010, "nivel": 2, "nome": "TAIS RODRIGUES GOMES", "escola": "EE JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2010, "nivel": 2, "nome": "TULIO FERNANDES DE OLIVEIRA", "escola": "EE JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2010, "nivel": 3, "nome": "CARLOS HUMBERTO DE SOUZA", "escola": "EE JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2010, "nivel": 3, "nome": "DALYANE FERNANDES SANTOS", "escola": "EE JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2010, "nivel": 3, "nome": "JARDEL GOMES DE DEUS", "escola": "EE JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2010, "nivel": 3, "nome": "LUCAS DE PAULO DE SOUZA", "escola": "EE JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2010, "nivel": 3, "nome": "MARIANA COSTA PAULA", "escola": "EE JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2010, "nivel": 3, "nome": "MATHEUS ANTONIO DO NASCIMENTO", "escola": "EE JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2010, "nivel": 3, "nome": "THAIS TRINDADE", "escola": "EE JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2011, "nivel": 2, "nome": "CLAUDIO ROBERTO DA CUNHA FILHO", "escola": "EE JOVIANO DE AGUIAR", "premio": "Prata"}, {"edicao": 2011, "nivel": 1, "nome": "TALLES RENATO DOS SANTOS PEREIRA", "escola": "EE AURELIO PIRES", "premio": "Bronze"}, {"edicao": 2011, "nivel": 1, "nome": "ALVARO HENRIQUE DOS SANTOS", "escola": "EE AUGUSTO AIRES DA MATA MACHADO", "premio": "Menção Honrosa"}, {"edicao": 2011, "nivel": 1, "nome": "GUSTAVO ALVES DA SILVA", "escola": "EE AUGUSTO AIRES DA MATA MACHADO", "premio": "Menção Honrosa"}, {"edicao": 2011, "nivel": 1, "nome": "IGOR DOS SANTOS GOMES", "escola": "EE JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2011, "nivel": 1, "nome": "LARISSA ESTEFANY VIEIRA DOS SANTOS", "escola": "EE JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2011, "nivel": 1, "nome": "LETICIA VIEIRA", "escola": "EE JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2011, "nivel": 1, "nome": "MARIA IZABEL DE MIRANDA", "escola": "EE JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2011, "nivel": 1, "nome": "PALOMA DE OLIVEIRA MOURA", "escola": "EE JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2011, "nivel": 1, "nome": "PHELIPE DE MORAIS RODRIGUES", "escola": "EE AURELIO PIRES", "premio": "Menção Honrosa"}, {"edicao": 2011, "nivel": 1, "nome": "SOFIA AGUIAR CARVALHO FONSECA CRUZ", "escola": "EE JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2011, "nivel": 2, "nome": "ALVARO DE OLIVEIRA SANTOS", "escola": "EE JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2011, "nivel": 2, "nome": "GUSTAVO SARAIVA SILVEIRA", "escola": "EE JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2011, "nivel": 3, "nome": "AMANDA DA SILVA", "escola": "EE JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2011, "nivel": 3, "nome": "CARLOS HUMBERTO DE SOUZA", "escola": "EE JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2011, "nivel": 3, "nome": "DAVIDSON BRUNO DA SILVA", "escola": "EE JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2011, "nivel": 3, "nome": "DEYVISON CARLOS DE OLIVEIRA", "escola": "EE JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2011, "nivel": 3, "nome": "EDILAINE MARIA PEREIRA BISPO", "escola": "EE JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2011, "nivel": 3, "nome": "LIDIANE MONTEIRO DUQUE", "escola": "EE JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2011, "nivel": 3, "nome": "STELA LUCAS DOS SANTOS OLIVEIRA", "escola": "EE JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2011, "nivel": 3, "nome": "WALACY LEON GONCALVES", "escola": "EE JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2012, "nivel": 1, "nome": "JOAO VICTOR BARACHO GOMES", "escola": "EE JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2012, "nivel": 1, "nome": "WANDERSON DE JESUS MOURA MENDES", "escola": "EE JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2012, "nivel": 2, "nome": "ANA PAULA ARAUJO SANTOS", "escola": "EE AURELIO PIRES", "premio": "Menção Honrosa"}, {"edicao": 2012, "nivel": 2, "nome": "LARISSA ESTEFANY VIEIRA DOS SANTOS", "escola": "EE JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2012, "nivel": 2, "nome": "LUIS FELIPE RODRIGUES PAULINO", "escola": "EE JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2012, "nivel": 2, "nome": "PALOMA DE OLIVEIRA MOURA", "escola": "EE JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2012, "nivel": 2, "nome": "TALLES RENATO DOS SANTOS PEREIRA", "escola": "EE JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2012, "nivel": 3, "nome": "AMANDA DA SILVA", "escola": "EE JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2012, "nivel": 3, "nome": "AMANDA DA SILVA LIMA", "escola": "EE JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2012, "nivel": 3, "nome": "CARLOS HUMBERTO DE SOUZA", "escola": "EE JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2012, "nivel": 3, "nome": "DEYVISON CARLOS DE OLIVEIRA", "escola": "EE JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2012, "nivel": 3, "nome": "DIRLENY IRIS BARBOSA", "escola": "EE JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2012, "nivel": 3, "nome": "GUSTAVO SARAIVA SILVEIRA", "escola": "EE JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2012, "nivel": 3, "nome": "LEYNELLE LAILA VIEIRA SANTOS", "escola": "EE JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2012, "nivel": 3, "nome": "TULIO FERNANDES DE OLIVEIRA", "escola": "EE JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2013, "nivel": 2, "nome": "TALLES RENATO DOS SANTOS PEREIRA", "escola": "EE JOVIANO DE AGUIAR", "premio": "Bronze"}, {"edicao": 2013, "nivel": 3, "nome": "DAVIDSON BRUNO DA SILVA", "escola": "EE JOVIANO DE AGUIAR", "premio": "Bronze"}, {"edicao": 2013, "nivel": 1, "nome": "LORENA SIMOES DE AVILA", "escola": "EE JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2013, "nivel": 1, "nome": "LUIZ GUSTAVO SIMOES ANDRADE", "escola": "EE JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2013, "nivel": 1, "nome": "TULIO DE MOURA SILVA", "escola": "EE JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2013, "nivel": 2, "nome": "IGOR DOS SANTOS GOMES", "escola": "EE JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2013, "nivel": 2, "nome": "JULIA EDUARDA ARAUJO", "escola": "EE AUGUSTO AIRES DA MATA MACHADO", "premio": "Menção Honrosa"}, {"edicao": 2013, "nivel": 2, "nome": "LARISSA ESTEFANY VIEIRA DOS SANTOS", "escola": "EE JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2013, "nivel": 2, "nome": "LETICIA VIEIRA", "escola": "EE JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2013, "nivel": 2, "nome": "LUIZ FELIPE DOS SANTOS SILVA", "escola": "EE JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2013, "nivel": 2, "nome": "MARIA IZABEL DE MIRANDA", "escola": "EE JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2013, "nivel": 2, "nome": "NARA APARECIDA SILVA PEREIRA", "escola": "EE JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2013, "nivel": 2, "nome": "PALOMA DE OLIVEIRA MOURA", "escola": "EE JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2013, "nivel": 2, "nome": "SOFIA AGUIAR CARVALHO FONSECA CRUZ", "escola": "EE JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2013, "nivel": 3, "nome": "JESSICA APARECIDA MEIRELES NUNES", "escola": "EE JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2013, "nivel": 3, "nome": "LUIZ FILIPE DA SILVA", "escola": "EE JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2013, "nivel": 3, "nome": "OTAVIO HENRIQUE D DE OLIVEIRA", "escola": "EE JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2013, "nivel": 3, "nome": "TULIO FERNANDES DE OLIVEIRA", "escola": "EE JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2014, "nivel": 1, "nome": "TULIO DE MOURA SILVA", "escola": "EE JOVIANO DE AGUIAR", "premio": "Bronze"}, {"edicao": 2014, "nivel": 1, "nome": "ALINE PEREIRA DOS SANTOS", "escola": "EM JOAO BAIANO", "premio": "Menção Honrosa"}, {"edicao": 2014, "nivel": 1, "nome": "DANIELE DAS GRACAS SILVA", "escola": "EE JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2014, "nivel": 1, "nome": "MARCONE ALMEIDA", "escola": "EM JOAO BAIANO", "premio": "Menção Honrosa"}, {"edicao": 2014, "nivel": 1, "nome": "MATHEUS HENRIQUE LEITE E SILVA", "escola": "EE AURELIO PIRES", "premio": "Menção Honrosa"}, {"edicao": 2014, "nivel": 2, "nome": "JOAO VICTOR BARACHO GOMES", "escola": "EE JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2014, "nivel": 2, "nome": "JOYCE CRISTINA PAULINO", "escola": "EE JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2014, "nivel": 3, "nome": "GIOVANNA CEREZO FERREIRA", "escola": "EE JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2014, "nivel": 3, "nome": "IAGO ARAUJO SILVA", "escola": "EE JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2014, "nivel": 3, "nome": "LARISSA ESTEFANY VIEIRA DOS SANTOS", "escola": "EE JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2014, "nivel": 3, "nome": "TALLES RENATO DOS SANTOS PEREIRA", "escola": "EE JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2015, "nivel": 2, "nome": "TULIO DE MOURA SILVA", "escola": "EE JOVIANO DE AGUIAR", "premio": "Bronze"}, {"edicao": 2015, "nivel": 1, "nome": "DARILSON GERALDO MENDES", "escola": "EM JOAO BAIANO", "premio": "Menção Honrosa"}, {"edicao": 2015, "nivel": 1, "nome": "IGOR LIMA SOUZA", "escola": "EE AURELIO PIRES", "premio": "Menção Honrosa"}, {"edicao": 2015, "nivel": 1, "nome": "ISADORA GEORGIA DOS REIS SANTOS", "escola": "EE JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2015, "nivel": 1, "nome": "PATRICK JUNIOR SANTOS ALVES", "escola": "EE AURELIO PIRES", "premio": "Menção Honrosa"}, {"edicao": 2015, "nivel": 2, "nome": "IGOR FERREIRA LIMA", "escola": "EE JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2015, "nivel": 2, "nome": "KLEICY CRISTINA JOANA RIBEIJRO", "escola": "EE AURELIO PIRES", "premio": "Menção Honrosa"}, {"edicao": 2015, "nivel": 2, "nome": "LORENA SIMOES DE AVILA", "escola": "EE JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2015, "nivel": 2, "nome": "LUIZ GUSTAVO SIMOES ANDRADE", "escola": "EE JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2015, "nivel": 2, "nome": "WANDERSON DE JESUS DE MOURA MENDES", "escola": "EE JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2015, "nivel": 3, "nome": "GUSTAVO ALVES DA SILVA", "escola": "EE JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2015, "nivel": 3, "nome": "ITALO ZANATELLI COSTA LIMA", "escola": "EE JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2015, "nivel": 3, "nome": "PALOMA DE OLIVEIRA MOURA", "escola": "EE JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2015, "nivel": 3, "nome": "TALLES RENATO DOS SANTOS PEREIRA", "escola": "EE JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2016, "nivel": 2, "nome": "TULIO DE MOURA SILVA", "escola": "EE JOVIANO DE AGUIAR", "premio": "Prata"}, {"edicao": 2016, "nivel": 2, "nome": "IGOR FERREIRA LIMA", "escola": "EE JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2016, "nivel": 2, "nome": "IGOR LIMA SOUSA", "escola": "EE AURELIO PIRES", "premio": "Menção Honrosa"}, {"edicao": 2016, "nivel": 2, "nome": "JOAO LUCAS DORIA RIBEIRO", "escola": "EE JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2016, "nivel": 3, "nome": "IGOR MATHEUS M F SILVA", "escola": "EE JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2016, "nivel": 3, "nome": "JOAO ANTONIO AVILA CAVALCANTE", "escola": "EE JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2016, "nivel": 3, "nome": "JULIA EDUARDA ARAUJO", "escola": "EE JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2016, "nivel": 3, "nome": "PHELIPE DE MORAIS RODRIGUES", "escola": "EE JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2017, "nivel": 3, "nome": "TULIO DE MOURA SILVA", "escola": "EE JOVIANO DE AGUIAR", "premio": "Bronze"}, {"edicao": 2017, "nivel": 1, "nome": "MARIA ELISA SILVA COSTA", "escola": "EE JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2017, "nivel": 2, "nome": "IGOR LIMA SOUSA", "escola": "EE AURELIO PIRES", "premio": "Menção Honrosa"}, {"edicao": 2017, "nivel": 2, "nome": "LUCAS HENRIQUE GOMES ALVES", "escola": "EE JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2017, "nivel": 2, "nome": "RAFAEL MARQUES DA SILVA", "escola": "EE AURELIO PIRES", "premio": "Menção Honrosa"}, {"edicao": 2017, "nivel": 3, "nome": "EDILAINE ARAUJO MOURA", "escola": "EE JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2017, "nivel": 3, "nome": "GUSTAVO ALVES DA SILVA", "escola": "EE JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2017, "nivel": 3, "nome": "KLEICY CRISTINA JOANA RIBEIRO", "escola": "EE JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2017, "nivel": 3, "nome": "LARISSA ARAUJO SILVA", "escola": "EE JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2017, "nivel": 3, "nome": "LORENA SIMOES DE AVILA", "escola": "EE JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2017, "nivel": 3, "nome": "LUIZ FELIPE DOS SANTOS SILVA", "escola": "EE JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2017, "nivel": 3, "nome": "WANDERSON DE JESUS DE MOURA MENDES", "escola": "EE JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2018, "nivel": 3, "nome": "TULIO DE MOURA SILVA", "escola": "EE JOVIANO DE AGUIAR", "premio": "Bronze"}, {"edicao": 2018, "nivel": 2, "nome": "GIOVANA DE LIMA ALMEIDA", "escola": "EE JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2018, "nivel": 2, "nome": "GIOVANNA APARECIDA SILVA", "escola": "EE AUGUSTO AIRES DA MATA MACHADO", "premio": "Menção Honrosa"}, {"edicao": 2018, "nivel": 2, "nome": "RAFAEL MARQUES DA SILVA", "escola": "EE JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2018, "nivel": 3, "nome": "ALAN CARDEK LOPES ANDRADE JUNIOR", "escola": "EE JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2018, "nivel": 3, "nome": "IGOR FERREIRA LIMA", "escola": "EE JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2018, "nivel": 3, "nome": "LORENA SIMOES DE AVILA", "escola": "EE JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2019, "nivel": 1, "nome": "LUCAS ANTONIO SILVA ARAUJO", "escola": "EE CIRO RIBAS", "premio": "Bronze"}, {"edicao": 2019, "nivel": 2, "nome": "GABRIEL ANTONIO SARAIVA MARTINS", "escola": "EE AUGUSTO AIRES DA MATA MACHADO", "premio": "Menção Honrosa"}, {"edicao": 2019, "nivel": 3, "nome": "IGOR FERREIRA LIMA", "escola": "EE JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2019, "nivel": 3, "nome": "TULIO DE MOURA SILVA", "escola": "EE JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2019, "nivel": 3, "nome": "WESLEY THEYLON FAGUNDES OLIVEIRA", "escola": "EE JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2021, "nivel": 2, "nome": "LUCAS ANTÔNIO SILVA ARAÚJO", "escola": "EE CIRO RIBAS", "premio": "Prata"}, {"edicao": 2021, "nivel": 1, "nome": "ÁLVARO DA SILVA HORTENCIO", "escola": "EE AURELIO PIRES", "premio": "Menção Honrosa"}, {"edicao": 2021, "nivel": 1, "nome": "FELIPE MARCOS PE AGUIAR GONÇALVES", "escola": "EE CIRO RIBAS", "premio": "Menção Honrosa"}, {"edicao": 2021, "nivel": 2, "nome": "CÉSAR RODRIGUES", "escola": "EE AURELIO PIRES", "premio": "Menção Honrosa"}, {"edicao": 2022, "nivel": 2, "nome": "LUCAS ANTONIO SILVA ARAUJO", "escola": "EE CIRO RIBAS", "premio": "Ouro"}, {"edicao": 2022, "nivel": 1, "nome": "FELIPE MARCOS DE AGUIAR GONCALVES", "escola": "EE CIRO RIBAS", "premio": "Menção Honrosa"}, {"edicao": 2022, "nivel": 2, "nome": "LUIS FERNANDO APARECIDO MIRANDA", "escola": "EE AUGUSTO AIRES DA MATA MACHADO", "premio": "Menção Honrosa"}, {"edicao": 2023, "nivel": 3, "nome": "LUCAS ANTONIO SILVA ARAUJO", "escola": "EE CIRO RIBAS", "premio": "Prata"}, {"edicao": 2023, "nivel": 1, "nome": "ALAN MIGUEL DA SILVA", "escola": "EE AURELIO PIRES", "premio": "Menção Honrosa"}, {"edicao": 2023, "nivel": 1, "nome": "MARIA EDUARDA RIBEIRO SARAIVA", "escola": "EE AURELIO PIRES", "premio": "Menção Honrosa"}, {"edicao": 2023, "nivel": 2, "nome": "FELIPE MARCOS DE AGUIAR GONCALVES", "escola": "EE CIRO RIBAS", "premio": "Menção Honrosa"}, {"edicao": 2023, "nivel": 2, "nome": "IRAN QUIRINO DOS SANTOS", "escola": "EE CIRO RIBAS", "premio": "Menção Honrosa"}, {"edicao": 2023, "nivel": 2, "nome": "LARISSA DA CONCEICAO MIRANDA", "escola": "EE AURELIO PIRES", "premio": "Menção Honrosa"}, {"edicao": 2023, "nivel": 2, "nome": "STHEFANE LAVINE SOUZA REIS", "escola": "EE CIRO RIBAS", "premio": "Menção Honrosa"}, {"edicao": 2023, "nivel": 3, "nome": "GISLAINE CRISTINA OLIVEIRA", "escola": "EE JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2024, "nivel": 1, "nome": "ALAN MIGUEL DA SILVA", "escola": "EE AURELIO PIRES", "premio": "Bronze"}, {"edicao": 2024, "nivel": 1, "nome": "EMANUELY IZABEL SIMOES ANDRADE", "escola": "EE AURELIO PIRES", "premio": "Menção Honrosa"}, {"edicao": 2024, "nivel": 1, "nome": "ISABELA APARECIDA SILVA DE ARAUJO", "escola": "EE AUGUSTO AIRES DA MATA MACHADO", "premio": "Menção Honrosa"}, {"edicao": 2024, "nivel": 1, "nome": "MICHELE RIBEIRO BORGES", "escola": "EE AURELIO PIRES", "premio": "Menção Honrosa"}, {"edicao": 2024, "nivel": 1, "nome": "SAMUEL ALVES SANTOS", "escola": "EE AURELIO PIRES", "premio": "Menção Honrosa"}, {"edicao": 2024, "nivel": 2, "nome": "SAMUEL OLIVEIRA NASCIMENTO", "escola": "EE AURELIO PIRES", "premio": "Menção Honrosa"}, {"edicao": 2024, "nivel": 2, "nome": "STHEFANE LAVINE SOUZA REIS", "escola": "EE CIRO RIBAS", "premio": "Menção Honrosa"}, {"edicao": 2024, "nivel": 2, "nome": "VICTOR RODRIGUES FREIRE", "escola": "EE AUGUSTO AIRES DA MATA MACHADO", "premio": "Menção Honrosa"}, {"edicao": 2024, "nivel": 3, "nome": "LUIS FILIPE CARLOS ANDRADE", "escola": "EE JOVIANO DE AGUIAR", "premio": "Menção Honrosa"}, {"edicao": 2025, "nivel": 2, "nome": "SAMUEL OLIVEIRA NASCIMENTO", "escola": "EE AURELIO PIRES", "premio": "Prata"}, {"edicao": 2025, "nivel": 1, "nome": "ANA BEATRIZ GONÇALVES MELO", "escola": "EE AURELIO PIRES", "premio": "Menção Honrosa"}, {"edicao": 2025, "nivel": 1, "nome": "THALITA CAROLINE GONÇALVES", "escola": "EE AURELIO PIRES", "premio": "Menção Honrosa"}, {"edicao": 2025, "nivel": 2, "nome": "ALAN MIGUEL DA SILVA", "escola": "EE AUGUSTO AIRES DA MATA MACHADO", "premio": "Menção Honrosa"}, {"edicao": 2025, "nivel": 2, "nome": "MICHELE RIBEIRO BORGES", "escola": "EE AURELIO PIRES", "premio": "Menção Honrosa"}];
+  const RAW_ESTADUAL = [{"edicao": 2023, "nivel": 3, "nome": "LUCAS ANTONIO SILVA ARAUJO", "escola": "EE CIRO RIBAS", "premio": "Ouro", "tipo_escola": "Pública"}, {"edicao": 2023, "nivel": 1, "nome": "MARIA EDUARDA RIBEIRO SARAIVA", "escola": "EE AURELIO PIRES", "premio": "Bronze", "tipo_escola": "Pública"}, {"edicao": 2023, "nivel": 2, "nome": "LARISSA DA CONCEICAO MIRANDA", "escola": "EE AURELIO PIRES", "premio": "Bronze", "tipo_escola": "Pública"}, {"edicao": 2024, "nivel": 1, "nome": "ALAN MIGUEL DA SILVA", "escola": "EE AURELIO PIRES", "premio": "Prata", "tipo_escola": "Pública"}, {"edicao": 2024, "nivel": 1, "nome": "EMANUELY IZABEL SIMOES ANDRADE", "escola": "EE AURELIO PIRES", "premio": "Bronze", "tipo_escola": "Pública"}, {"edicao": 2024, "nivel": 2, "nome": "SAMUEL OLIVEIRA NASCIMENTO", "escola": "EE AURELIO PIRES", "premio": "Bronze", "tipo_escola": "Pública"}, {"edicao": 2024, "nivel": 2, "nome": "VICTOR RODRIGUES FREIRE", "escola": "EE AUGUSTO AIRES DA MATA MACHADO", "premio": "Bronze", "tipo_escola": "Pública"}, {"edicao": 2025, "nivel": 2, "nome": "SAMUEL OLIVEIRA NASCIMENTO", "escola": "EE AURELIO PIRES", "premio": "Ouro", "tipo_escola": "Pública"}, {"edicao": 2025, "nivel": 1, "nome": "ANA BEATRIZ GONÇALVES MELO", "escola": "EE AURELIO PIRES", "premio": "Bronze", "tipo_escola": "Pública"}, {"edicao": 2025, "nivel": 2, "nome": "ALAN MIGUEL DA SILVA", "escola": "EE AUGUSTO AIRES DA MATA MACHADO", "premio": "Bronze", "tipo_escola": "Pública"}];
+
+  // =========================================================================
+  // 2. SINGLE CENTRALIZED COLOR MAP (Colorblind-safe: Okabe-Ito, Viridis, Paul Tol Bright)
+  //    Contrast >= 3:1 against #0A0A0A / #111111
+  // =========================================================================
+  const COLORS = {
+    awards: {
+      'Ouro': '#E69F00',
+      'Prata': '#C9D1D9',
+      'Bronze': '#D55E00',
+      'Menção Honrosa': '#56B4E9'
+    },
+    levels: {
+      1: '#21918C',
+      2: '#5EC962',
+      3: '#FDE725'
+    },
+    sex: {
+      'Feminino': '#CC79A7',
+      'Masculino': '#4A90D9',
+      'Não identificado': '#6B7280'
+    },
+    schoolsPalette: [
+      '#66CCEE', // Paul Tol Bright cyan
+      '#EE6677', // Paul Tol Bright red/coral
+      '#CCBB44', // Paul Tol Bright yellow
+      '#33AA55', // Paul Tol Bright green (lightened slightly for crisp >3:1 on #111)
+      '#CC5599', // Paul Tol Bright purple (lightened for >3:1 on #111)
+      '#BBBBBB', // Paul Tol Bright grey
+      '#5588CC'  // Paul Tol Bright blue (lightened for >3:1 on #111)
+    ]
+  };
+
+  const AWARD_ORDER = ['Ouro', 'Prata', 'Bronze', 'Menção Honrosa'];
+  const AWARD_RANK = { 'Ouro': 4, 'Prata': 3, 'Bronze': 2, 'Menção Honrosa': 1 };
+
+  // =========================================================================
+  // 3. EDITABLE SCHOOL EQUIVALENCE MAP & NORMALIZATION HELPERS
+  // =========================================================================
+  const SCHOOL_EQUIVALENCES = {
+    'ESCOLA ESTADUAL JOVIANO DE AGUIAR': 'EE JOVIANO DE AGUIAR',
+    'EE JOVIANO DE AGUIAR': 'EE JOVIANO DE AGUIAR'
+  };
+
+  function collapseSpaces(str) {
+    return String(str || '').trim().replace(/\s+/g, ' ');
+  }
+
+  function stripAccents(str) {
+    return String(str || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  }
+
+  function normalizePersonKey(name) {
+    return collapseSpaces(stripAccents(name)).toUpperCase();
+  }
+
+  function toTitleCasePt(str, keepAcronyms = false) {
+    const preps = new Set(['da', 'de', 'do', 'das', 'dos', 'e']);
+    const acronyms = new Set(['EE', 'EM', 'MG']);
+    return collapseSpaces(str).split(' ').map((word, idx) => {
+      const upper = word.toUpperCase();
+      if (keepAcronyms && acronyms.has(upper)) return upper;
+      const lower = word.toLowerCase();
+      if (idx > 0 && preps.has(lower)) return lower;
+      return lower.charAt(0).toUpperCase() + lower.slice(1);
+    }).join(' ');
+  }
+
+  function normalizeSchoolName(rawSchool) {
+    let s = collapseSpaces(rawSchool).toUpperCase();
+    s = s.replace(/^ESCOLA ESTADUAL\b/, 'EE').replace(/^ESCOLA MUNICIPAL\b/, 'EM');
+    const key = stripAccents(s);
+    const mapped = SCHOOL_EQUIVALENCES[key] || s;
+    return toTitleCasePt(mapped, true);
+  }
+
+  // =========================================================================
+  // 4. BRAZILIAN FIRST-NAME SEX ESTIMATION (official disclaimer always shown)
+  // =========================================================================
+  const FEMALE_NAMES = new Set([
+    'ALINE','AMANDA','ANA','BARBARA','BIANCA','BRUNA','CAROLINA','CLARISSA','CLARISSE',
+    'DANIELE','DANIELLI','DEBORA','EDILAINE','ELAINE','EMANUELY','GIOVANA','GIOVANNA',
+    'GISLAINE','HELAINE','ISABELA','ISADORA','JESSICA','JESSIKA','JOYCE','JULIA',
+    'LARISSA','LEOCADIA','LETICIA','LIDIANA','LIDIANE','LORENA','MARIA','MARIANA',
+    'MICHELE','NARA','PALOMA','SABRINA','SAMIRA','SARAH','SOFIA','STELA','STHEFANE',
+    'TAIS','THAIS','THALITA','VANESSA','ADRIANA','ALESSANDRA','ALICE','ANDREIA',
+    'BEATRIZ','CAMILA','CARLA','CECILIA','CLARA','CRISTIANE','DANIELA','DAYANE',
+    'EDUARDA','ELENA','ELISA','EMILY','ESTELA','FABIANA','FERNANDA','FLAVIA',
+    'GABRIELA','HELENA','INGRID','ISABELLE','JAMILE','JANAINA','JAQUELINE','JOANA',
+    'JULIANA','KAREN','KARINA','LAIS','LAURA','LAVINIA','LILIAN','LIVIA','LUANA',
+    'LUCIANA','LUIZA','MANUELA','MARCELA','MARCIA','MARINA','MELISSA','MILENA',
+    'MIRELA','MONICA','NATALIA','NATHALIA','NICOLE','PATRICIA','PAULA','PRISCILA',
+    'RAFAELA','RAQUEL','REBECA','RENATA','ROBERTA','ROSANA','SIMONE','SOPHIA',
+    'SUELEN','TATIANA','VALENTINA','VERONICA','VICTORIA','VITORIA','YASMIN'
+  ]);
+
+  const MALE_NAMES = new Set([
+    'ALAN','ALEX','ALISSON','ALVARO','AMADEUS','AMAURI','ANDERSON','ANGELO','CARLOS',
+    'CESAR','CLAUDIO','DARILSON','DAVIDSON','DEYVISON','FELIPE','GABRIEL','GUILHERME',
+    'GUSTAVO','IAGO','IGOR','ITALO','JARDEL','JOAO','JOSE','JULIO','LUCAS','LUIS',
+    'LUIZ','MAICON','MARCONE','MATHEUS','OTAVIO','PATRICK','PHELIPE','RAFAEL','RODRIGO',
+    'SAMUEL','SEBASTIAO','TALLES','TULIO','VICTOR','VINICIUS','WALACY','WANDERSON',
+    'WESLEY','ADRIANO','ALEXANDRE','ANDRE','ANTONIO','ARTHUR','ARTUR','BERNARDO',
+    'BRENO','BRUNO','CAIO','CAUÃ','CAUA','DANIEL','DANILO','DAVI','DIEGO','DIOGO',
+    'DOUGLAS','EDUARDO','ELIAS','EMERSON','ENZO','ERICK','ESTEVAO','FABIO','FABRICIO',
+    'FERNANDO','FLAVIO','FRANCISCO','FREDERICO','GERSON','GILBERTO','HEITOR','HENRIQUE',
+    'HUGO','ISAAC','ISAIAS','IVAN','JEAN','JEFFERSON','JONAS','JONATHAN','JORGE',
+    'JOSE','JOSUE','JUAN','KAIQUE','LEANDRO','LEONARDO','LEVI','LUAN','LUCIANO',
+    'MARCELO','MARCIO','MARCO','MARCOS','MATEUS','MAURICIO','MIGUEL','MURILO',
+    'NATHAN','NICOLAS','PABLO','PAULO','PEDRO','RAUL','RENAN','RENATO','RICARDO',
+    'ROBERTO','ROBSON','ROGERIO','RONALDO','RYAN','SERGIO','THIAGO','TIAGO',
+    'VAGNER','VALTER','VITOR','WAGNER','WELLINGTON','WILLIAM','YURI'
+  ]);
+
+  function estimateSex(fullName) {
+    const first = normalizePersonKey(fullName).split(' ')[0] || '';
+    if (FEMALE_NAMES.has(first)) return 'Feminino';
+    if (MALE_NAMES.has(first)) return 'Masculino';
+    return 'Não identificado';
+  }
+
+  // =========================================================================
+  // 5. DATA CLEANING & UNIFIED INDEXING
+  // =========================================================================
+  function countAccents(str) {
+    return (String(str).match(/[^\x00-\x7F]/g) || []).length;
+  }
+
+  // Pick best accented display name across both datasets
+  const bestNameMap = new Map();
+  [...RAW_NACIONAL, ...RAW_ESTADUAL].forEach(r => {
+    const key = normalizePersonKey(r.nome);
+    const prev = bestNameMap.get(key);
+    if (!prev || countAccents(r.nome) > countAccents(prev)) {
+      bestNameMap.set(key, collapseSpaces(r.nome));
+    }
+  });
+
+  function enrichRecords(rows, sourceType) {
+    return rows.map((r, idx) => {
+      const personKey = normalizePersonKey(r.nome);
+      const displayName = toTitleCasePt(bestNameMap.get(personKey) || r.nome, false);
+      const school = normalizeSchoolName(r.escola);
+      return {
+        id: `${sourceType}-${idx}`,
+        source: sourceType,
+        edicao: Number(r.edicao),
+        nivel: Number(r.nivel),
+        nivelLabel: `Nível ${Number(r.nivel)}`,
+        nomeRaw: r.nome,
+        personKey,
+        nome: displayName,
+        escola: school,
+        premio: r.premio,
+        isMedal: r.premio !== 'Menção Honrosa',
+        sexo: estimateSex(displayName),
+        tipo_escola: r.tipo_escola || null
+      };
+    });
+  }
+
+  const DATA_NACIONAL = enrichRecords(RAW_NACIONAL, 'nacional');
+  const DATA_ESTADUAL = enrichRecords(RAW_ESTADUAL, 'estadual');
+
+  // Assign deterministic Paul Tol Bright color per normalized school across all data
+  const allSchools = Array.from(new Set([...DATA_NACIONAL, ...DATA_ESTADUAL].map(r => r.escola))).sort((a, b) => a.localeCompare(b, 'pt-BR'));
+  const SCHOOL_COLORS = {};
+  allSchools.forEach((sch, i) => {
+    SCHOOL_COLORS[sch] = COLORS.schoolsPalette[i % COLORS.schoolsPalette.length];
+  });
+
+  // =========================================================================
+  // 6. SINGLE FILTER & UI STATE
+  // =========================================================================
+  const state = {
+    source: 'nacional', // 'nacional' | 'estadual'
+    search: '',
+    yearFrom: null,
+    yearTo: null,
+    level: 'all',
+    award: 'all',
+    onlyMedals: false,
+    school: 'all',
+    sex: 'all',
+    listMode: 'geral', // 'geral' | 'escola' | 'nome'
+    sortBy: 'year-desc',
+    groupByYear: false,
+    chartModes: {
+      timeline: 'count',
+      award: 'count',
+      level: 'count',
+      sex: 'count',
+      school: 'total'
+    },
+    hiddenAwards: new Set(),
+    hiddenSchools: new Set(),
+    selectedStudentKey: null
+  };
+
+  // =========================================================================
+  // 7. FILTERING & AGGREGATION
+  // =========================================================================
+  function getActiveDataset() {
+    return state.source === 'nacional' ? DATA_NACIONAL : DATA_ESTADUAL;
+  }
+
+  function getFilteredRecords(dataset = getActiveDataset()) {
+    const q = normalizePersonKey(state.search);
+    return dataset.filter(r => {
+      if (state.yearFrom !== null && r.edicao < state.yearFrom) return false;
+      if (state.yearTo !== null && r.edicao > state.yearTo) return false;
+      if (state.level !== 'all' && r.nivel !== Number(state.level)) return false;
+      if (state.onlyMedals && !r.isMedal) return false;
+      if (state.award !== 'all' && r.premio !== state.award) return false;
+      if (state.school !== 'all' && r.escola !== state.school) return false;
+      if (state.sex !== 'all' && r.sexo !== state.sex) return false;
+      if (state.hiddenAwards.has(r.premio)) return false;
+      if (state.hiddenSchools.has(r.escola)) return false;
+      if (q && !r.personKey.includes(q)) return false;
+      return true;
+    });
+  }
+
+  function computeStats(records) {
+    const distinctStudents = new Set(records.map(r => r.personKey)).size;
+    const schools = new Set(records.map(r => r.escola)).size;
+    const editions = Array.from(new Set(records.map(r => r.edicao))).sort((a, b) => a - b);
+    const byAward = { 'Ouro': 0, 'Prata': 0, 'Bronze': 0, 'Menção Honrosa': 0 };
+    records.forEach(r => { byAward[r.premio] = (byAward[r.premio] || 0) + 1; });
+    const medals = byAward['Ouro'] + byAward['Prata'] + byAward['Bronze'];
+    return { total: records.length, distinctStudents, schools, editions, byAward, medals };
+  }
+
+  // =========================================================================
+  // 8. ANIMATED NUMBER COUNTER & TOOLTIP HELPERS
+  // =========================================================================
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function animateValue(el, target) {
+    if (prefersReducedMotion) {
+      el.textContent = target.toLocaleString('pt-BR');
+      return;
+    }
+    const start = Number(el.dataset.val || 0);
+    el.dataset.val = target;
+    if (start === target) {
+      el.textContent = target.toLocaleString('pt-BR');
+      return;
+    }
+    const duration = 420;
+    const t0 = performance.now();
+    function step(now) {
+      const p = Math.min(1, (now - t0) / duration);
+      const eased = 1 - Math.pow(1 - p, 3);
+      const cur = Math.round(start + (target - start) * eased);
+      el.textContent = cur.toLocaleString('pt-BR');
+      if (p < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+
+  const tooltipEl = document.getElementById('chart-tooltip');
+  function showTooltip(evt, html) {
+    tooltipEl.innerHTML = html;
+    tooltipEl.classList.add('visible');
+    const pad = 14;
+    let x = evt.clientX + pad;
+    let y = evt.clientY + pad;
+    const rect = tooltipEl.getBoundingClientRect();
+    if (x + rect.width > window.innerWidth - 8) x = evt.clientX - rect.width - pad;
+    if (y + rect.height > window.innerHeight - 8) y = evt.clientY - rect.height - pad;
+    tooltipEl.style.left = `${x}px`;
+    tooltipEl.style.top = `${y}px`;
+  }
+  function hideTooltip() {
+    tooltipEl.classList.remove('visible');
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+  }
+
+  // =========================================================================
+  // 9. FILTER CONTROLS INITIALIZATION
+  // =========================================================================
+  const elSourceNat = document.getElementById('btn-source-nacional');
+  const elSourceEst = document.getElementById('btn-source-estadual');
+  const elYearFrom = document.getElementById('filter-year-from');
+  const elYearTo = document.getElementById('filter-year-to');
+  const elLevel = document.getElementById('filter-level');
+  const elAward = document.getElementById('filter-award');
+  const elOnlyMedals = document.getElementById('btn-only-medals');
+  const elSchool = document.getElementById('filter-school');
+  const elSex = document.getElementById('filter-sex');
+  const elSearch = document.getElementById('search-name');
+  const elAutocomplete = document.getElementById('autocomplete-list');
+
+  function populateDropdownsForSource() {
+    const ds = getActiveDataset();
+    const years = Array.from(new Set(ds.map(r => r.edicao))).sort((a, b) => a - b);
+    elYearFrom.innerHTML = `<option value="">Início (${years[0]})</option>` + years.map(y => `<option value="${y}">${y}</option>`).join('');
+    elYearTo.innerHTML = `<option value="">Fim (${years[years.length - 1]})</option>` + years.map(y => `<option value="${y}">${y}</option>`).join('');
+
+    const schools = Array.from(new Set(ds.map(r => r.escola))).sort((a, b) => a.localeCompare(b, 'pt-BR'));
+    elSchool.innerHTML = `<option value="all">Todas as escolas (${schools.length})</option>` + schools.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
+    if (state.school !== 'all' && !schools.includes(state.school)) state.school = 'all';
+    elSchool.value = state.school;
+  }
+
+  function syncFilterInputsFromState() {
+    elSourceNat.classList.toggle('active', state.source === 'nacional');
+    elSourceEst.classList.toggle('active', state.source === 'estadual');
+    elYearFrom.value = state.yearFrom ?? '';
+    elYearTo.value = state.yearTo ?? '';
+    elLevel.value = state.level;
+    elAward.value = state.award;
+    elOnlyMedals.classList.toggle('active', state.onlyMedals);
+    elSchool.value = state.school;
+    elSex.value = state.sex;
+    if (elSearch.value !== state.search) elSearch.value = state.search;
+  }
+
+  // =========================================================================
+  // 10. RENDERING: HERO KPIs & ESTADUAL KPIs
+  // =========================================================================
+  function renderHeroAndCombined() {
+    const allDistinctCombined = new Set([...DATA_NACIONAL, ...DATA_ESTADUAL].map(r => r.personKey)).size;
+    const natDistinct = new Set(DATA_NACIONAL.map(r => r.personKey)).size;
+    const estDistinct = new Set(DATA_ESTADUAL.map(r => r.personKey)).size;
+    const inBoth = [...new Set(DATA_ESTADUAL.map(r => r.personKey))].filter(k => DATA_NACIONAL.some(n => n.personKey === k)).length;
+
+    document.getElementById('combined-summary-pill').innerHTML = `
+      <span>Base combinada (sem duplicar pessoas): <strong>${allDistinctCombined}</strong> alunos distintos no total</span>
+      <span>·</span>
+      <span>Nacional: <strong>${natDistinct}</strong> · Estadual: <strong>${estDistinct}</strong> · Em ambas: <strong>${inBoth}</strong></span>
+    `;
+
+    const filtered = getFilteredRecords();
+    const st = computeStats(filtered);
+    const edLabel = st.editions.length ? `${st.editions[0]}–${st.editions[st.editions.length - 1]} (${st.editions.length} ed.)` : '0 edições';
+
+    const kpiData = [
+      { label: `Premiações (${state.source === 'nacional' ? 'Nacional' : 'Estadual'})`, val: st.total, sub: `Edições: ${edLabel}` },
+      { label: 'Alunos distintos', val: st.distinctStudents, sub: 'Sem contar repetidos no conjunto' },
+      { label: 'Medalhas (O/P/B)', val: st.medals, sub: `<span style="color:${COLORS.awards['Ouro']}">● ${st.byAward['Ouro']} Ouro</span> · <span style="color:${COLORS.awards['Prata']}">● ${st.byAward['Prata']} Prata</span> · <span style="color:${COLORS.awards['Bronze']}">● ${st.byAward['Bronze']} Bronze</span>`, isHtmlSub: true },
+      { label: 'Menções Honrosas', val: st.byAward['Menção Honrosa'], sub: `<span style="color:${COLORS.awards['Menção Honrosa']}">●</span> ${st.total ? ((st.byAward['Menção Honrosa']/st.total)*100).toFixed(1) : '0.0'}% do total`, isHtmlSub: true },
+      { label: 'Escolas premiadas', val: st.schools, sub: 'Grafias normalizadas' },
+      { label: 'Edições cobertas', val: st.editions.length, sub: state.source === 'nacional' ? '2020 sem edição' : `Anos: ${st.editions.join(', ')}` }
+    ];
+
+    const container = document.getElementById('hero-kpis');
+    if (container.children.length !== kpiData.length) {
+      container.innerHTML = kpiData.map((k, i) => `
+        <div class="kpi-card">
+          <div class="kpi-label">${escapeHtml(k.label)}</div>
+          <div class="kpi-value" id="kpi-val-${i}">0</div>
+          <div class="kpi-sub" id="kpi-sub-${i}"></div>
+        </div>
+      `).join('');
+    }
+    kpiData.forEach((k, i) => {
+      container.children[i].querySelector('.kpi-label').textContent = k.label;
+      animateValue(document.getElementById(`kpi-val-${i}`), k.val);
+      const subEl = document.getElementById(`kpi-sub-${i}`);
+      if (k.isHtmlSub) subEl.innerHTML = k.sub;
+      else subEl.textContent = k.sub;
+    });
+  }
+
+  function renderEstadualDedicated() {
+    const st = computeStats(DATA_ESTADUAL);
+    const container = document.getElementById('estadual-kpis');
+    const cards = [
+      { label: 'Premiações Estaduais', val: st.total, sub: `Base: gouveia_obmep_premiacao_estadual.csv` },
+      { label: 'Alunos distintos (Estadual)', val: st.distinctStudents, sub: 'Sem duplicação interna' },
+      { label: 'Medalhas Estaduais', val: st.medals, sub: `<span style="color:${COLORS.awards['Ouro']}">● ${st.byAward['Ouro']} Ouro</span> · <span style="color:${COLORS.awards['Prata']}">● ${st.byAward['Prata']} Prata</span> · <span style="color:${COLORS.awards['Bronze']}">● ${st.byAward['Bronze']} Bronze</span>`, isHtml: true },
+      { label: 'Edições Estaduais', val: st.editions.length, sub: st.editions.join(' · ') },
+      { label: 'Escolas (Estadual)', val: st.schools, sub: 'Públicas no município' }
+    ];
+    container.innerHTML = cards.map(c => `
+      <div class="kpi-card">
+        <div class="kpi-label">${escapeHtml(c.label)}</div>
+        <div class="kpi-value">${c.val.toLocaleString('pt-BR')}</div>
+        <div class="kpi-sub">${c.isHtml ? c.sub : escapeHtml(c.sub)}</div>
+      </div>
+    `).join('');
+
+    renderEstadualTimelineChart();
+  }
+
+  // =========================================================================
+  // 11. SVG CHARTS (Interactive, Accessible, Color-Consistent)
+  // =========================================================================
+  function svgPatternsDefs() {
+    return `<defs>
+      ${AWARD_ORDER.map((aw, idx) => `
+        <pattern id="pat-est-${idx}" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <rect width="6" height="6" fill="${COLORS.awards[aw]}" fill-opacity="0.28"></rect>
+          <line x1="0" y1="0" x2="0" y2="6" stroke="${COLORS.awards[aw]}" stroke-width="2.5"></line>
+        </pattern>
+      `).join('')}
+    </defs>`;
+  }
+
+  function renderLegends() {
+    const awLeg = document.getElementById('legend-awards');
+    awLeg.innerHTML = AWARD_ORDER.map(aw => {
+      const off = state.hiddenAwards.has(aw);
+      return `<button type="button" class="legend-item ${off ? 'inactive' : ''}" data-toggle-award="${aw}">
+        <span class="legend-swatch" style="background:${COLORS.awards[aw]}"></span>
+        <span>${aw}</span>
+      </button>`;
+    }).join('');
+
+    const dsSchools = Array.from(new Set(getActiveDataset().map(r => r.escola))).sort((a, b) => a.localeCompare(b, 'pt-BR'));
+    const schLeg = document.getElementById('legend-schools');
+    schLeg.innerHTML = dsSchools.map(sch => {
+      const off = state.hiddenSchools.has(sch);
+      return `<button type="button" class="legend-item ${off ? 'inactive' : ''}" data-toggle-school="${escapeHtml(sch)}">
+        <span class="legend-swatch" style="background:${SCHOOL_COLORS[sch]}"></span>
+        <span>${escapeHtml(sch)}</span>
+      </button>`;
+    }).join('');
+  }
+
+  function renderTimelineChart(records) {
+    const wrap = document.getElementById('chart-timeline');
+    const isPercent = state.chartModes.timeline === 'percent';
+    const years = state.source === 'nacional'
+      ? [2005,2006,2007,2008,2009,2010,2011,2012,2013,2014,2015,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025]
+      : Array.from(new Set(DATA_ESTADUAL.map(r => r.edicao))).sort((a, b) => a - b);
+
+    const byYear = {};
+    years.forEach(y => {
+      byYear[y] = { total: 0, 'Ouro': 0, 'Prata': 0, 'Bronze': 0, 'Menção Honrosa': 0 };
+    });
+    records.forEach(r => {
+      if (byYear[r.edicao]) {
+        byYear[r.edicao].total++;
+        byYear[r.edicao][r.premio]++;
+      }
+    });
+
+    const maxTotal = isPercent ? 100 : Math.max(1, ...years.map(y => byYear[y].total));
+    const W = 980, H = 290, padL = 44, padR = 16, padT = 18, padB = 46;
+    const plotW = W - padL - padR, plotH = H - padT - padB;
+    const colW = plotW / years.length;
+    const barW = Math.min(34, colW * 0.68);
+
+    const yTicks = [0, 0.25, 0.5, 0.75, 1].map(f => Math.round(maxTotal * f));
+    let svg = `<svg class="viz-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Gráfico de evolução das premiações por edição">`;
+    if (state.source === 'estadual') svg += svgPatternsDefs();
+
+    // Gridlines
+    yTicks.forEach(v => {
+      const y = padT + plotH - (v / maxTotal) * plotH;
+      svg += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#1F1F1F" stroke-width="1"/>`;
+      svg += `<text x="${padL - 8}" y="${y + 4}" text-anchor="end" fill="#A3A3A3" font-size="11" font-family="IBM Plex Mono">${isPercent ? v + '%' : v}</text>`;
+    });
+
+    years.forEach((yr, i) => {
+      const cx = padL + i * colW + colW / 2;
+      const x = cx - barW / 2;
+
+      if (yr === 2020 && state.source === 'nacional') {
+        svg += `<rect x="${x}" y="${padT}" width="${barW}" height="${plotH}" fill="none" stroke="#404040" stroke-dasharray="4 3" rx="2"/>`;
+        svg += `<text x="${cx}" y="${padT + plotH / 2}" text-anchor="middle" fill="#A3A3A3" font-size="10" font-family="IBM Plex Mono" transform="rotate(-90 ${cx} ${padT + plotH / 2})">2020 · sem edição</text>`;
+      } else {
+        const d = byYear[yr];
+        let accH = 0;
+        const order = ['Menção Honrosa', 'Bronze', 'Prata', 'Ouro'];
+        order.forEach((aw, awIdx) => {
+          const cnt = d[aw];
+          if (!cnt) return;
+          const val = isPercent ? (d.total ? (cnt / d.total) * 100 : 0) : cnt;
+          const h = (val / maxTotal) * plotH;
+          const y = padT + plotH - accH - h;
+          accH += h;
+          const fill = state.source === 'estadual' ? `url(#pat-est-${AWARD_ORDER.indexOf(aw)})` : COLORS.awards[aw];
+          const stroke = state.source === 'estadual' ? `stroke="${COLORS.awards[aw]}" stroke-width="1.5" stroke-dasharray="3 2"` : '';
+          svg += `<rect class="viz-bar viz-draw-bar" style="animation-delay:${i * 18}ms" x="${x}" y="${y}" width="${barW}" height="${Math.max(2, h)}" fill="${fill}" ${stroke} rx="2"
+            data-tip-year="${yr}" data-tip-award="${aw}" data-tip-count="${cnt}" data-tip-total="${d.total}"
+            data-click-year="${yr}" data-click-award="${aw}"/>`;
+        });
+        if (d.total > 0 && !isPercent) {
+          svg += `<text x="${cx}" y="${padT + plotH - accH - 5}" text-anchor="middle" fill="#F5F5F5" font-size="10" font-family="IBM Plex Mono">${d.total}</text>`;
+        }
+      }
+
+      svg += `<text x="${cx}" y="${H - 16}" text-anchor="middle" fill="${yr === 2020 ? '#737373' : '#A3A3A3'}" font-size="11" font-family="IBM Plex Mono">${String(yr).slice(2)}</text>`;
+    });
+
+    svg += `</svg>`;
+    wrap.innerHTML = svg;
+
+    wrap.querySelectorAll('.viz-bar').forEach(el => {
+      el.addEventListener('mousemove', e => {
+        const yr = el.dataset.tipYear;
+        const aw = el.dataset.tipAward;
+        const cnt = Number(el.dataset.tipCount);
+        const tot = Number(el.dataset.tipTotal);
+        const pct = tot ? ((cnt / tot) * 100).toFixed(1) : '0.0';
+        showTooltip(e, `<strong>${yr} · ${aw}</strong><br>${cnt} premiação(ões) (${pct}% da edição)`);
+      });
+      el.addEventListener('mouseleave', hideTooltip);
+      el.addEventListener('click', () => {
+        const yr = Number(el.dataset.clickYear);
+        if (state.yearFrom === yr && state.yearTo === yr) {
+          state.yearFrom = null; state.yearTo = null;
+        } else {
+          state.yearFrom = yr; state.yearTo = yr;
+        }
+        renderAll();
+      });
+    });
+  }
+
+  function renderEstadualTimelineChart() {
+    const wrap = document.getElementById('chart-estadual-timeline');
+    const years = Array.from(new Set(DATA_ESTADUAL.map(r => r.edicao))).sort((a, b) => a - b);
+    const byYear = {};
+    years.forEach(y => byYear[y] = { total: 0, 'Ouro': 0, 'Prata': 0, 'Bronze': 0, 'Menção Honrosa': 0 });
+    DATA_ESTADUAL.forEach(r => { byYear[r.edicao].total++; byYear[r.edicao][r.premio]++; });
+
+    const maxTotal = Math.max(1, ...years.map(y => byYear[y].total));
+    const W = 720, H = 220, padL = 40, padR = 20, padT = 18, padB = 38;
+    const plotW = W - padL - padR, plotH = H - padT - padB;
+    const colW = plotW / years.length;
+    const barW = Math.min(64, colW * 0.45);
+
+    let svg = `<svg class="viz-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Gráfico da premiação estadual por edição">`;
+    svg += svgPatternsDefs();
+
+    for (let v = 0; v <= maxTotal; v++) {
+      const y = padT + plotH - (v / maxTotal) * plotH;
+      svg += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#1F1F1F"/>`;
+      svg += `<text x="${padL - 8}" y="${y + 4}" text-anchor="end" fill="#A3A3A3" font-size="11" font-family="IBM Plex Mono">${v}</text>`;
+    }
+
+    years.forEach((yr, i) => {
+      const cx = padL + i * colW + colW / 2;
+      const x = cx - barW / 2;
+      const d = byYear[yr];
+      let accH = 0;
+      ['Menção Honrosa', 'Bronze', 'Prata', 'Ouro'].forEach(aw => {
+        const cnt = d[aw];
+        if (!cnt) return;
+        const h = (cnt / maxTotal) * plotH;
+        const y = padT + plotH - accH - h;
+        accH += h;
+        const idx = AWARD_ORDER.indexOf(aw);
+        svg += `<rect class="viz-bar viz-draw-bar" x="${x}" y="${y}" width="${barW}" height="${h}" fill="url(#pat-est-${idx})" stroke="${COLORS.awards[aw]}" stroke-width="1.5" stroke-dasharray="4 2" rx="2"
+          data-tip-yr="${yr}" data-tip-aw="${aw}" data-tip-cnt="${cnt}" data-tip-tot="${d.total}"/>`;
+      });
+      svg += `<text x="${cx}" y="${padT + plotH - accH - 6}" text-anchor="middle" fill="#F5F5F5" font-size="11" font-family="IBM Plex Mono">${d.total}</text>`;
+      svg += `<text x="${cx}" y="${H - 12}" text-anchor="middle" fill="#F5F5F5" font-size="12" font-family="IBM Plex Mono">${yr}</text>`;
+    });
+
+    svg += `</svg>`;
+    wrap.innerHTML = svg;
+
+    wrap.querySelectorAll('.viz-bar').forEach(el => {
+      el.addEventListener('mousemove', e => {
+        showTooltip(e, `<strong>Estadual ${el.dataset.tipYr} · ${el.dataset.tipAw}</strong><br>${el.dataset.tipCnt} de ${el.dataset.tipTot} premiação(ões)`);
+      });
+      el.addEventListener('mouseleave', hideTooltip);
+    });
+  }
+
+  function renderHorizontalBarChart({ containerId, items, total, mode, onClickItem, ariaLabel }) {
+    const wrap = document.getElementById(containerId);
+    if (!items.length) {
+      wrap.innerHTML = `<div class="empty-state">Sem dados para os filtros atuais.</div>`;
+      return;
+    }
+    const isPercent = mode === 'percent';
+    const maxVal = isPercent ? 100 : Math.max(1, ...items.map(i => i.count));
+    const W = 400, rowH = 38, padL = 128, padR = 54, padT = 8, padB = 8;
+    const H = padT + padB + items.length * rowH;
+    const plotW = W - padL - padR;
+
+    let svg = `<svg class="viz-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${escapeHtml(ariaLabel)}">`;
+    items.forEach((it, idx) => {
+      const y = padT + idx * rowH + 8;
+      const val = isPercent ? (total ? (it.count / total) * 100 : 0) : it.count;
+      const bw = Math.max(it.count > 0 ? 4 : 0, (val / maxVal) * plotW);
+      const labelText = isPercent ? `${val.toFixed(1)}%` : `${it.count}`;
+
+      svg += `<text x="${padL - 8}" y="${y + 15}" text-anchor="end" fill="#F5F5F5" font-size="12" font-family="IBM Plex Sans">${escapeHtml(it.label)}</text>`;
+      svg += `<rect x="${padL}" y="${y}" width="${plotW}" height="20" fill="#171717" rx="3"/>`;
+      svg += `<rect class="viz-bar viz-draw-hbar" style="animation-delay:${idx * 45}ms" x="${padL}" y="${y}" width="${bw}" height="20" fill="${it.color}" rx="3" data-idx="${idx}"/>`;
+      svg += `<text x="${padL + bw + 6}" y="${y + 14}" fill="#A3A3A3" font-size="11" font-family="IBM Plex Mono">${labelText}</text>`;
+    });
+    svg += `</svg>`;
+    wrap.innerHTML = svg;
+
+    wrap.querySelectorAll('.viz-bar').forEach(el => {
+      const it = items[Number(el.dataset.idx)];
+      el.addEventListener('mousemove', e => {
+        const pct = total ? ((it.count / total) * 100).toFixed(1) : '0.0';
+        showTooltip(e, `<strong>${escapeHtml(it.label)}</strong><br>${it.count} premiação(ões) (${pct}%)`);
+      });
+      el.addEventListener('mouseleave', hideTooltip);
+      el.addEventListener('click', () => onClickItem(it));
+    });
+  }
+
+  function renderSchoolChart(records) {
+    const wrap = document.getElementById('chart-school');
+    const mode = state.chartModes.school;
+    if (!records.length) {
+      wrap.innerHTML = `<div class="empty-state">Nenhuma escola encontrada nos filtros atuais.</div>`;
+      return;
+    }
+
+    if (mode === 'total') {
+      const counts = {};
+      records.forEach(r => { counts[r.escola] = (counts[r.escola] || 0) + 1; });
+      const items = Object.entries(counts)
+        .sort((a, b) => b[1] - a[1])
+        .map(([label, count]) => ({ label, count, color: SCHOOL_COLORS[label] }));
+
+      const maxVal = Math.max(1, ...items.map(i => i.count));
+      const W = 620, rowH = 42, padL = 230, padR = 52, padT = 8, padB = 8;
+      const H = padT + padB + items.length * rowH;
+      const plotW = W - padL - padR;
+
+      let svg = `<svg class="viz-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Gráfico de premiações por escola">`;
+      items.forEach((it, idx) => {
+        const y = padT + idx * rowH + 8;
+        const bw = Math.max(4, (it.count / maxVal) * plotW);
+        svg += `<text x="${padL - 10}" y="${y + 15}" text-anchor="end" fill="#F5F5F5" font-size="12" font-family="IBM Plex Sans">${escapeHtml(it.label)}</text>`;
+        svg += `<rect x="${padL}" y="${y}" width="${plotW}" height="22" fill="#171717" rx="3"/>`;
+        svg += `<rect class="viz-bar viz-draw-hbar" x="${padL}" y="${y}" width="${bw}" height="22" fill="${it.color}" rx="3" data-school="${escapeHtml(it.label)}" data-count="${it.count}"/>`;
+        svg += `<text x="${padL + bw + 8}" y="${y + 15}" fill="#A3A3A3" font-size="11" font-family="IBM Plex Mono">${it.count}</text>`;
+      });
+      svg += `</svg>`;
+      wrap.innerHTML = svg;
+
+      wrap.querySelectorAll('.viz-bar').forEach(el => {
+        el.addEventListener('mousemove', e => {
+          showTooltip(e, `<strong>${escapeHtml(el.dataset.school)}</strong><br>${el.dataset.count} premiação(ões)`);
+        });
+        el.addEventListener('mouseleave', hideTooltip);
+        el.addEventListener('click', () => {
+          const s = el.dataset.school;
+          state.school = state.school === s ? 'all' : s;
+          renderAll();
+        });
+      });
+    } else {
+      // Yearly line evolution per school
+      const years = Array.from(new Set(records.map(r => r.edicao))).sort((a, b) => a - b);
+      const schools = Array.from(new Set(records.map(r => r.escola))).sort((a, b) => a.localeCompare(b, 'pt-BR'));
+      const series = {};
+      schools.forEach(s => { series[s] = {}; years.forEach(y => series[s][y] = 0); });
+      records.forEach(r => { series[r.escola][r.edicao]++; });
+
+      const maxVal = Math.max(1, ...schools.flatMap(s => years.map(y => series[s][y])));
+      const W = 620, H = 250, padL = 36, padR = 18, padT = 14, padB = 34;
+      const plotW = W - padL - padR, plotH = H - padT - padB;
+
+      let svg = `<svg class="viz-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Evolução anual das escolas">`;
+      [0, Math.ceil(maxVal / 2), maxVal].forEach(v => {
+        const y = padT + plotH - (v / maxVal) * plotH;
+        svg += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#1F1F1F"/>`;
+        svg += `<text x="${padL - 6}" y="${y + 4}" text-anchor="end" fill="#A3A3A3" font-size="10" font-family="IBM Plex Mono">${v}</text>`;
+      });
+
+      years.forEach((yr, idx) => {
+        const x = years.length === 1 ? padL + plotW / 2 : padL + (idx / (years.length - 1)) * plotW;
+        svg += `<text x="${x}" y="${H - 10}" text-anchor="middle" fill="#A3A3A3" font-size="10" font-family="IBM Plex Mono">${String(yr).slice(2)}</text>`;
+      });
+
+      schools.forEach(sch => {
+        const pts = years.map((yr, idx) => {
+          const x = years.length === 1 ? padL + plotW / 2 : padL + (idx / (years.length - 1)) * plotW;
+          const y = padT + plotH - (series[sch][yr] / maxVal) * plotH;
+          return { x, y, yr, val: series[sch][yr] };
+        });
+        const d = pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+        svg += `<path d="${d}" fill="none" stroke="${SCHOOL_COLORS[sch]}" stroke-width="2.2" stroke-linejoin="round"/>`;
+        pts.forEach(p => {
+          svg += `<circle class="viz-point" cx="${p.x}" cy="${p.y}" r="3.5" fill="${SCHOOL_COLORS[sch]}" stroke="#0A0A0A" stroke-width="1"
+            data-school="${escapeHtml(sch)}" data-yr="${p.yr}" data-val="${p.val}"/>`;
+        });
+      });
+
+      svg += `</svg>`;
+      wrap.innerHTML = svg;
+
+      wrap.querySelectorAll('.viz-point').forEach(el => {
+        el.addEventListener('mousemove', e => {
+          showTooltip(e, `<strong>${escapeHtml(el.dataset.school)}</strong><br>${el.dataset.yr}: ${el.dataset.val} premiação(ões)`);
+        });
+        el.addEventListener('mouseleave', hideTooltip);
+        el.addEventListener('click', () => {
+          const s = el.dataset.school;
+          state.school = state.school === s ? 'all' : s;
+          renderAll();
+        });
+      });
+    }
+  }
+
+  function renderTopStudentsChart(records) {
+    const wrap = document.getElementById('chart-top-students');
+    if (!records.length) {
+      wrap.innerHTML = `<div class="empty-state">Sem alunos para os filtros atuais.</div>`;
+      return;
+    }
+    const map = new Map();
+    records.forEach(r => {
+      if (!map.has(r.personKey)) map.set(r.personKey, { key: r.personKey, nome: r.nome, count: 0, bestRank: 0, bestAward: 'Menção Honrosa' });
+      const entry = map.get(r.personKey);
+      entry.count++;
+      if (AWARD_RANK[r.premio] > entry.bestRank) {
+        entry.bestRank = AWARD_RANK[r.premio];
+        entry.bestAward = r.premio;
+      }
+    });
+
+    const top = Array.from(map.values())
+      .sort((a, b) => b.count - a.count || b.bestRank - a.bestRank || a.nome.localeCompare(b.nome, 'pt-BR'))
+      .slice(0, 8);
+
+    const maxVal = Math.max(1, ...top.map(t => t.count));
+    const W = 460, rowH = 34, padL = 200, padR = 42, padT = 8, padB = 8;
+    const H = padT + padB + top.length * rowH;
+    const plotW = W - padL - padR;
+
+    let svg = `<svg class="viz-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Top alunos por número de premiações">`;
+    top.forEach((st, idx) => {
+      const y = padT + idx * rowH + 6;
+      const bw = Math.max(6, (st.count / maxVal) * plotW);
+      const shortName = st.nome.length > 26 ? st.nome.slice(0, 24) + '…' : st.nome;
+      svg += `<text x="${padL - 8}" y="${y + 14}" text-anchor="end" fill="#F5F5F5" font-size="11.5" font-family="IBM Plex Sans" style="cursor:pointer" data-key="${escapeHtml(st.key)}">${escapeHtml(shortName)}</text>`;
+      svg += `<rect x="${padL}" y="${y}" width="${plotW}" height="18" fill="#171717" rx="3"/>`;
+      svg += `<rect class="viz-bar viz-draw-hbar" x="${padL}" y="${y}" width="${bw}" height="18" fill="${COLORS.awards[st.bestAward]}" rx="3" data-key="${escapeHtml(st.key)}" data-nome="${escapeHtml(st.nome)}" data-count="${st.count}" data-best="${st.bestAward}"/>`;
+      svg += `<text x="${padL + bw + 6}" y="${y + 13}" fill="#A3A3A3" font-size="11" font-family="IBM Plex Mono">${st.count}</text>`;
+    });
+    svg += `</svg>`;
+    wrap.innerHTML = svg;
+
+    wrap.querySelectorAll('[data-key]').forEach(el => {
+      el.addEventListener('click', () => openStudentModal(el.dataset.key));
+      if (el.classList.contains('viz-bar')) {
+        el.addEventListener('mousemove', e => {
+          showTooltip(e, `<strong>${escapeHtml(el.dataset.nome)}</strong><br>${el.dataset.count} premiação(ões) · Melhor: ${el.dataset.best}`);
+        });
+        el.addEventListener('mouseleave', hideTooltip);
+      }
+    });
+  }
+
+  function renderAllCharts(records) {
+    document.getElementById('charts-source-label').textContent = state.source === 'nacional' ? 'Premiação Nacional' : 'Premiação Estadual';
+    renderLegends();
+    renderTimelineChart(records);
+
+    const total = records.length;
+    const awardCounts = AWARD_ORDER.map(aw => ({
+      label: aw,
+      count: records.filter(r => r.premio === aw).length,
+      color: COLORS.awards[aw]
+    }));
+    renderHorizontalBarChart({
+      containerId: 'chart-award',
+      items: awardCounts,
+      total,
+      mode: state.chartModes.award,
+      ariaLabel: 'Distribuição por prêmio',
+      onClickItem: it => {
+        state.award = state.award === it.label ? 'all' : it.label;
+        if (state.award === 'Menção Honrosa') state.onlyMedals = false;
+        renderAll();
+      }
+    });
+
+    const levelCounts = [1, 2, 3].map(lv => ({
+      label: `Nível ${lv}`,
+      val: lv,
+      count: records.filter(r => r.nivel === lv).length,
+      color: COLORS.levels[lv]
+    }));
+    renderHorizontalBarChart({
+      containerId: 'chart-level',
+      items: levelCounts,
+      total,
+      mode: state.chartModes.level,
+      ariaLabel: 'Distribuição por nível',
+      onClickItem: it => {
+        state.level = state.level === String(it.val) ? 'all' : String(it.val);
+        renderAll();
+      }
+    });
+
+    const sexCounts = ['Feminino', 'Masculino', 'Não identificado'].map(sx => ({
+      label: sx,
+      count: records.filter(r => r.sexo === sx).length,
+      color: COLORS.sex[sx]
+    }));
+    renderHorizontalBarChart({
+      containerId: 'chart-sex',
+      items: sexCounts,
+      total,
+      mode: state.chartModes.sex,
+      ariaLabel: 'Distribuição por sexo estimado',
+      onClickItem: it => {
+        state.sex = state.sex === it.label ? 'all' : it.label;
+        renderAll();
+      }
+    });
+
+    renderSchoolChart(records);
+    renderTopStudentsChart(records);
+  }
+
+  // =========================================================================
+  // 12. RENDERING: PREMIAÇÕES LIST (Geral / Por escola / Por nome)
+  // =========================================================================
+  function awardBadgeHtml(premio, isEstadual = false) {
+    const col = COLORS.awards[premio];
+    const icon = premio === 'Ouro' ? '★' : premio === 'Prata' ? '◆' : premio === 'Bronze' ? '▲' : '●';
+    return `<span class="award-badge ${isEstadual ? 'estadual' : ''}" style="color:${col}">${icon} ${escapeHtml(premio)}</span>`;
+  }
+
+  function levelBadgeHtml(nivel) {
+    return `<span class="level-badge" style="color:${COLORS.levels[nivel]}">Nível ${nivel}</span>`;
+  }
+
+  function sortRecords(records) {
+    const list = [...records];
+    const personTotals = new Map();
+    records.forEach(r => personTotals.set(r.personKey, (personTotals.get(r.personKey) || 0) + 1));
+
+    list.sort((a, b) => {
+      switch (state.sortBy) {
+        case 'year-asc': return a.edicao - b.edicao || AWARD_RANK[b.premio] - AWARD_RANK[a.premio] || a.nome.localeCompare(b.nome, 'pt-BR');
+        case 'name-asc': return a.nome.localeCompare(b.nome, 'pt-BR') || b.edicao - a.edicao;
+        case 'name-desc': return b.nome.localeCompare(a.nome, 'pt-BR') || b.edicao - a.edicao;
+        case 'award-desc': return AWARD_RANK[b.premio] - AWARD_RANK[a.premio] || b.edicao - a.edicao || a.nome.localeCompare(b.nome, 'pt-BR');
+        case 'count-desc': return (personTotals.get(b.personKey) - personTotals.get(a.personKey)) || a.nome.localeCompare(b.nome, 'pt-BR') || b.edicao - a.edicao;
+        case 'school-asc': return a.escola.localeCompare(b.escola, 'pt-BR') || b.edicao - a.edicao || a.nome.localeCompare(b.nome, 'pt-BR');
+        case 'level-asc': return a.nivel - b.nivel || b.edicao - a.edicao || a.nome.localeCompare(b.nome, 'pt-BR');
+        case 'year-desc':
+        default: return b.edicao - a.edicao || AWARD_RANK[b.premio] - AWARD_RANK[a.premio] || a.nome.localeCompare(b.nome, 'pt-BR');
+      }
+    });
+    return list;
+  }
+
+  function renderTableRows(rows) {
+    return `
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Edição</th>
+              <th>Aluno(a)</th>
+              <th>Nível</th>
+              <th>Prêmio</th>
+              <th>Escola</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rows.map(r => `
+              <tr>
+                <td style="font-family:var(--font-mono)">${r.edicao}</td>
+                <td><button type="button" class="link-btn" data-open-student="${escapeHtml(r.personKey)}">${escapeHtml(r.nome)}</button></td>
+                <td>${levelBadgeHtml(r.nivel)}</td>
+                <td>${awardBadgeHtml(r.premio, r.source === 'estadual')}</td>
+                <td>
+                  <span class="school-dot" style="background:${SCHOOL_COLORS[r.escola]}"></span>
+                  <button type="button" class="link-btn" style="font-weight:400" data-filter-school="${escapeHtml(r.escola)}">${escapeHtml(r.escola)}</button>
+                </td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+    `;
+  }
+
+  function renderAwardsSection(records) {
+    const container = document.getElementById('awards-container');
+    if (!records.length) {
+      container.innerHTML = `<div class="empty-state">Nenhuma premiação encontrada com os filtros selecionados. Tente clicar em "Limpar filtros".</div>`;
+      return;
+    }
+
+    const sorted = sortRecords(records);
+
+    if (state.listMode === 'geral') {
+      if (state.groupByYear) {
+        const years = Array.from(new Set(sorted.map(r => r.edicao))).sort((a, b) => state.sortBy === 'year-asc' ? a - b : b - a);
+        container.innerHTML = years.map(yr => {
+          const yrRows = sorted.filter(r => r.edicao === yr);
+          return `
+            <div style="margin-bottom:16px">
+              <div class="year-group-header"><span>Edição ${yr}</span><span>${yrRows.length} premiação(ões)</span></div>
+              ${renderTableRows(yrRows)}
+            </div>
+          `;
+        }).join('');
+      } else {
+        container.innerHTML = renderTableRows(sorted);
+      }
+    } else if (state.listMode === 'escola') {
+      const bySchool = new Map();
+      sorted.forEach(r => {
+        if (!bySchool.has(r.escola)) bySchool.set(r.escola, []);
+        bySchool.get(r.escola).push(r);
+      });
+      const schools = Array.from(bySchool.keys()).sort((a, b) => bySchool.get(b).length - bySchool.get(a).length);
+      container.innerHTML = schools.map((sch, idx) => {
+        const list = bySchool.get(sch);
+        const distinct = new Set(list.map(r => r.personKey)).size;
+        const medals = list.filter(r => r.isMedal).length;
+        return `
+          <details class="school-accordion" ${idx === 0 ? 'open' : ''}>
+            <summary>
+              <span class="school-accordion-title">
+                <span class="school-dot" style="background:${SCHOOL_COLORS[sch]}"></span>
+                ${escapeHtml(sch)}
+              </span>
+              <span class="school-accordion-stats">${list.length} premiações · ${medals} medalhas · ${distinct} alunos distintos</span>
+            </summary>
+            ${renderTableRows(list)}
+          </details>
+        `;
+      }).join('');
+    } else {
+      // Por nome: each student once, sequence "2019 · Nível 2 · Bronze"
+      const byPerson = new Map();
+      sorted.forEach(r => {
+        if (!byPerson.has(r.personKey)) byPerson.set(r.personKey, { key: r.personKey, nome: r.nome, items: [], bestRank: 0, maxYear: 0, minYear: 9999 });
+        const p = byPerson.get(r.personKey);
+        p.items.push(r);
+        p.bestRank = Math.max(p.bestRank, AWARD_RANK[r.premio]);
+        p.maxYear = Math.max(p.maxYear, r.edicao);
+        p.minYear = Math.min(p.minYear, r.edicao);
+      });
+
+      const students = Array.from(byPerson.values());
+      students.sort((a, b) => {
+        if (state.sortBy === 'name-asc') return a.nome.localeCompare(b.nome, 'pt-BR');
+        if (state.sortBy === 'name-desc') return b.nome.localeCompare(a.nome, 'pt-BR');
+        if (state.sortBy === 'count-desc') return b.items.length - a.items.length || a.nome.localeCompare(b.nome, 'pt-BR');
+        if (state.sortBy === 'award-desc') return b.bestRank - a.bestRank || b.items.length - a.items.length;
+        if (state.sortBy === 'year-asc') return a.minYear - b.minYear || a.nome.localeCompare(b.nome, 'pt-BR');
+        return b.maxYear - a.maxYear || b.items.length - a.items.length;
+      });
+
+      container.innerHTML = `<div class="student-seq-grid">
+        ${students.map(st => {
+          const seq = [...st.items].sort((a, b) => b.edicao - a.edicao || AWARD_RANK[b.premio] - AWARD_RANK[a.premio]);
+          return `
+            <article class="student-seq-card">
+              <div class="student-seq-head">
+                <button type="button" class="link-btn" data-open-student="${escapeHtml(st.key)}">${escapeHtml(st.nome)}</button>
+                <span class="masthead-badge">${st.items.length}×</span>
+              </div>
+              <ul class="student-seq-list">
+                ${seq.map(item => `
+                  <li class="student-seq-item">
+                    <span style="color:var(--text-primary);font-weight:600">${item.edicao}</span>
+                    <span>·</span>
+                    <span>${item.nivelLabel}</span>
+                    <span>·</span>
+                    ${awardBadgeHtml(item.premio, item.source === 'estadual')}
+                  </li>
+                `).join('')}
+              </ul>
+            </article>
+          `;
+        }).join('')}
+      </div>`;
+    }
+
+    container.querySelectorAll('[data-open-student]').forEach(btn => {
+      btn.addEventListener('click', () => openStudentModal(btn.dataset.openStudent));
+    });
+    container.querySelectorAll('[data-filter-school]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.school = btn.dataset.filterSchool;
+        renderAll();
+      });
+    });
+  }
+
+  // =========================================================================
+  // 13. RENDERING: SCHOOLS CARDS (Nacional + Separate Estadual block)
+  // =========================================================================
+  function buildSchoolCardHtml(sch, records, sourceLabel) {
+    const distinct = new Set(records.map(r => r.personKey)).size;
+    const medals = records.filter(r => r.isMedal).length;
+    const years = Array.from(new Set(records.map(r => r.edicao))).sort((a, b) => a - b);
+    const byYr = {};
+    years.forEach(y => byYr[y] = 0);
+    records.forEach(r => byYr[r.edicao]++);
+    const maxY = Math.max(1, ...Object.values(byYr));
+
+    const W = 240, H = 44;
+    const bw = years.length ? Math.max(4, Math.min(18, (W - 8) / years.length - 2)) : 8;
+    const miniSvg = `<svg viewBox="0 0 ${W} ${H}" width="100%" height="44" aria-hidden="true">
+      ${years.map((y, i) => {
+        const h = Math.max(3, (byYr[y] / maxY) * (H - 8));
+        const x = i * (bw + 2);
+        return `<rect x="${x}" y="${H - h}" width="${bw}" height="${h}" fill="${SCHOOL_COLORS[sch]}" rx="1.5"/>`;
+      }).join('')}
+    </svg>`;
+
+    return `
+      <button type="button" class="school-card" data-card-school="${escapeHtml(sch)}" data-card-source="${sourceLabel}">
+        <div class="school-card-head">
+          <div class="school-card-name">
+            <span class="school-dot" style="background:${SCHOOL_COLORS[sch]}"></span>
+            <span>${escapeHtml(sch)}</span>
+          </div>
+          <span class="masthead-badge">${sourceLabel === 'estadual' ? 'Estadual' : 'Nacional'}</span>
+        </div>
+        <div class="school-card-metrics">
+          <div><div class="school-metric-val">${records.length}</div><div class="school-metric-lbl">Premiações</div></div>
+          <div><div class="school-metric-val">${medals}</div><div class="school-metric-lbl">Medalhas</div></div>
+          <div><div class="school-metric-val">${distinct}</div><div class="school-metric-lbl">Alunos</div></div>
+        </div>
+        ${miniSvg}
+      </button>
+    `;
+  }
+
+  function renderSchoolsSection() {
+    const natGrid = document.getElementById('schools-nacional-grid');
+    const natSchools = Array.from(new Set(DATA_NACIONAL.map(r => r.escola))).sort((a, b) => {
+      return DATA_NACIONAL.filter(r => r.escola === b).length - DATA_NACIONAL.filter(r => r.escola === a).length;
+    });
+    natGrid.innerHTML = natSchools.map(sch => buildSchoolCardHtml(sch, DATA_NACIONAL.filter(r => r.escola === sch), 'nacional')).join('');
+
+    const estGrid = document.getElementById('schools-estadual-grid');
+    const estSchools = Array.from(new Set(DATA_ESTADUAL.map(r => r.escola))).sort((a, b) => {
+      return DATA_ESTADUAL.filter(r => r.escola === b).length - DATA_ESTADUAL.filter(r => r.escola === a).length;
+    });
+    estGrid.innerHTML = estSchools.map(sch => buildSchoolCardHtml(sch, DATA_ESTADUAL.filter(r => r.escola === sch), 'estadual')).join('');
+
+    document.querySelectorAll('[data-card-school]').forEach(card => {
+      card.addEventListener('click', () => {
+        state.source = card.dataset.cardSource;
+        populateDropdownsForSource();
+        state.school = card.dataset.cardSchool;
+        renderAll();
+        document.getElementById('secao-premiacoes').scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+      });
+    });
+  }
+
+  // =========================================================================
+  // 14. STUDENT PROFILE MODAL (Nacional & Estadual in separate blocks)
+  // =========================================================================
+  const modalBackdrop = document.getElementById('student-modal');
+  const modalBody = document.getElementById('modal-body');
+  const modalCloseBtn = document.getElementById('modal-close-btn');
+  let lastFocusedElement = null;
+
+  function openStudentModal(personKey) {
+    const natItems = DATA_NACIONAL.filter(r => r.personKey === personKey).sort((a, b) => b.edicao - a.edicao);
+    const estItems = DATA_ESTADUAL.filter(r => r.personKey === personKey).sort((a, b) => b.edicao - a.edicao);
+    const allItems = [...natItems, ...estItems];
+    if (!allItems.length) return;
+
+    lastFocusedElement = document.activeElement;
+    state.selectedStudentKey = personKey;
+
+    const displayName = allItems[0].nome;
+    const sex = allItems[0].sexo;
+    const schools = Array.from(new Set(allItems.map(r => r.escola)));
+    const levels = Array.from(new Set(allItems.map(r => r.nivel))).sort((a, b) => a - b);
+    const activeYears = Array.from(new Set(allItems.map(r => r.edicao))).sort((a, b) => a - b);
+
+    const bestAward = [...allItems].sort((a, b) => AWARD_RANK[b.premio] - AWARD_RANK[a.premio])[0].premio;
+    const countsByAward = {};
+    AWARD_ORDER.forEach(aw => { countsByAward[aw] = allItems.filter(r => r.premio === aw).length; });
+
+    function renderOriginBlock(title, items, isEstadual) {
+      if (!items.length) {
+        return `<div class="profile-block">
+          <h4 style="margin:0;font-family:var(--font-display)">${title}</h4>
+          <p style="margin:8px 0 0;font-size:13px;color:var(--text-secondary)">Nenhuma premiação registrada nesta esfera.</p>
+        </div>`;
+      }
+      return `<div class="profile-block">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+          <h4 style="margin:0;font-family:var(--font-display)">${title}</h4>
+          <span class="masthead-badge">${items.length} premiação(ões)</span>
+        </div>
+        <ul class="profile-timeline">
+          ${items.map(it => `
+            <li>
+              <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px">
+                <strong style="font-family:var(--font-mono)">${it.edicao}</strong>
+                ${levelBadgeHtml(it.nivel)}
+                ${awardBadgeHtml(it.premio, isEstadual)}
+                <button type="button" class="link-btn" style="font-weight:400;font-size:13px" data-profile-school="${escapeHtml(it.escola)}" data-profile-source="${isEstadual ? 'estadual' : 'nacional'}">${escapeHtml(it.escola)}</button>
+              </div>
+            </li>
+          `).join('')}
+        </ul>
+      </div>`;
+    }
+
+    modalBody.innerHTML = `
+      <p class="hero-kicker" style="margin-bottom:4px">Perfil do(a) estudante</p>
+      <h2 id="modal-student-name" style="font-family:var(--font-display);font-size:26px;margin:0 0 8px">${escapeHtml(displayName)}</h2>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px">
+        ${awardBadgeHtml(bestAward, false)}
+        <span class="masthead-badge" style="color:${COLORS.sex[sex]};border-color:${COLORS.sex[sex]}">${sex} (estimado)</span>
+        <span class="masthead-meta">Anos ativos: ${activeYears.join(', ')}</span>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:14px">
+        <div class="kpi-card" style="padding:12px">
+          <div class="kpi-label">Melhor prêmio</div>
+          <div style="font-weight:700">${escapeHtml(bestAward)}</div>
+        </div>
+        <div class="kpi-card" style="padding:12px">
+          <div class="kpi-label">Níveis disputados</div>
+          <div style="font-family:var(--font-mono)">${levels.map(l => `Nível ${l}`).join(', ')}</div>
+        </div>
+        <div class="kpi-card" style="padding:12px">
+          <div class="kpi-label">Resumo de prêmios</div>
+          <div style="font-family:var(--font-mono);font-size:12px">${AWARD_ORDER.filter(a => countsByAward[a] > 0).map(a => `${countsByAward[a]}× ${a}`).join(' · ')}</div>
+        </div>
+      </div>
+
+      <div style="margin-bottom:8px;font-size:13px;color:var(--text-secondary)">
+        <strong>Escolas:</strong>
+        ${schools.map(s => `<button type="button" class="link-btn" style="margin-left:6px" data-profile-school="${escapeHtml(s)}">${escapeHtml(s)}</button>`).join('')}
+      </div>
+
+      ${renderOriginBlock('Premiação Nacional', natItems, false)}
+      ${renderOriginBlock('Premiação Estadual', estItems, true)}
+    `;
+
+    modalBody.querySelectorAll('[data-profile-school]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (btn.dataset.profileSource) {
+          state.source = btn.dataset.profileSource;
+          populateDropdownsForSource();
+        }
+        state.school = btn.dataset.profileSchool;
+        closeStudentModal();
+        renderAll();
+        document.getElementById('secao-premiacoes').scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+      });
+    });
+
+    modalBackdrop.classList.add('open');
+    modalCloseBtn.focus();
+  }
+
+  function closeStudentModal() {
+    modalBackdrop.classList.remove('open');
+    state.selectedStudentKey = null;
+    if (lastFocusedElement && typeof lastFocusedElement.focus === 'function') {
+      lastFocusedElement.focus();
+    }
+  }
+
+  modalCloseBtn.addEventListener('click', closeStudentModal);
+  modalBackdrop.addEventListener('click', e => {
+    if (e.target === modalBackdrop) closeStudentModal();
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && modalBackdrop.classList.contains('open')) closeStudentModal();
+  });
+
+  // =========================================================================
+  // 15. AUTOCOMPLETE SEARCH (accent & case insensitive, partial match)
+  // =========================================================================
+  const allUniqueStudents = Array.from(
+    new Map([...DATA_NACIONAL, ...DATA_ESTADUAL].map(r => [r.personKey, r.nome])).entries()
+  ).map(([key, nome]) => ({
+    key,
+    nome,
+    natCount: DATA_NACIONAL.filter(r => r.personKey === key).length,
+    estCount: DATA_ESTADUAL.filter(r => r.personKey === key).length
+  })).sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
+
+  function highlightMatch(text, queryRaw) {
+    const qNorm = normalizePersonKey(queryRaw);
+    if (!qNorm) return escapeHtml(text);
+    const textNorm = normalizePersonKey(text);
+    const idx = textNorm.indexOf(qNorm);
+    if (idx === -1) return escapeHtml(text);
+    // Map normalized index back to original string slice safely
+    return `${escapeHtml(text.slice(0, idx))}<mark>${escapeHtml(text.slice(idx, idx + qNorm.length))}</mark>${escapeHtml(text.slice(idx + qNorm.length))}`;
+  }
+
+  function updateAutocomplete() {
+    const q = normalizePersonKey(elSearch.value);
+    if (!q) {
+      elAutocomplete.classList.remove('open');
+      elAutocomplete.innerHTML = '';
+      return;
+    }
+    const matches = allUniqueStudents.filter(st => st.key.includes(q));
+    if (!matches.length) {
+      elAutocomplete.innerHTML = `<div class="autocomplete-header">0 alunos encontrados para "${escapeHtml(elSearch.value)}"</div>`;
+      elAutocomplete.classList.add('open');
+      return;
+    }
+    elAutocomplete.innerHTML = `
+      <div class="autocomplete-header">${matches.length} aluno(s) encontrado(s) · clique para abrir perfil</div>
+      ${matches.slice(0, 12).map(st => `
+        <button type="button" class="autocomplete-item" role="option" data-ac-key="${escapeHtml(st.key)}">
+          <span>${highlightMatch(st.nome, elSearch.value)}</span>
+          <span class="autocomplete-meta">${st.natCount} Nac${st.estCount ? ` · ${st.estCount} Est` : ''}</span>
+        </button>
+      `).join('')}
+    `;
+    elAutocomplete.classList.add('open');
+    elAutocomplete.querySelectorAll('[data-ac-key]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        elAutocomplete.classList.remove('open');
+        openStudentModal(btn.dataset.acKey);
+      });
+    });
+  }
+
+  // =========================================================================
+  // 16. MAIN RENDER PIPELINE (Single source of truth)
+  // =========================================================================
+  function renderAll() {
+    syncFilterInputsFromState();
+    const activeDs = getActiveDataset();
+    const filtered = getFilteredRecords(activeDs);
+
+    document.getElementById('results-counter').innerHTML = `Exibindo <strong>${filtered.length}</strong> de <strong>${activeDs.length}</strong> premiações`;
+
+    renderHeroAndCombined();
+    renderAllCharts(filtered);
+    renderAwardsSection(filtered);
+  }
+
+  // =========================================================================
+  // 17. EVENT WIRING
+  // =========================================================================
+  elSourceNat.addEventListener('click', () => {
+    if (state.source === 'nacional') return;
+    state.source = 'nacional';
+    state.yearFrom = null; state.yearTo = null;
+    populateDropdownsForSource();
+    renderAll();
+  });
+  elSourceEst.addEventListener('click', () => {
+    if (state.source === 'estadual') return;
+    state.source = 'estadual';
+    state.yearFrom = null; state.yearTo = null;
+    populateDropdownsForSource();
+    renderAll();
+  });
+  document.getElementById('btn-jump-estadual-filter').addEventListener('click', () => {
+    state.source = 'estadual';
+    state.yearFrom = null; state.yearTo = null;
+    populateDropdownsForSource();
+    renderAll();
+    document.getElementById('secao-premiacoes').scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+  });
+
+  elYearFrom.addEventListener('change', () => { state.yearFrom = elYearFrom.value ? Number(elYearFrom.value) : null; renderAll(); });
+  elYearTo.addEventListener('change', () => { state.yearTo = elYearTo.value ? Number(elYearTo.value) : null; renderAll(); });
+  elLevel.addEventListener('change', () => { state.level = elLevel.value; renderAll(); });
+  elAward.addEventListener('change', () => {
+    state.award = elAward.value;
+    if (state.award === 'Menção Honrosa') state.onlyMedals = false;
+    renderAll();
+  });
+  elOnlyMedals.addEventListener('click', () => {
+    state.onlyMedals = !state.onlyMedals;
+    if (state.onlyMedals && state.award === 'Menção Honrosa') state.award = 'all';
+    renderAll();
+  });
+  elSchool.addEventListener('change', () => { state.school = elSchool.value; renderAll(); });
+  elSex.addEventListener('change', () => { state.sex = elSex.value; renderAll(); });
+
+  elSearch.addEventListener('input', () => {
+    state.search = elSearch.value;
+    updateAutocomplete();
+    renderAll();
+  });
+  document.addEventListener('click', e => {
+    if (!e.target.closest('.autocomplete-wrap')) elAutocomplete.classList.remove('open');
+  });
+
+  document.getElementById('btn-clear-filters').addEventListener('click', () => {
+    state.search = '';
+    state.yearFrom = null;
+    state.yearTo = null;
+    state.level = 'all';
+    state.award = 'all';
+    state.onlyMedals = false;
+    state.school = 'all';
+    state.sex = 'all';
+    state.hiddenAwards.clear();
+    state.hiddenSchools.clear();
+    elAutocomplete.classList.remove('open');
+    renderAll();
+  });
+
+  // Legend click delegation
+  document.getElementById('legend-awards').addEventListener('click', e => {
+    const btn = e.target.closest('[data-toggle-award]');
+    if (!btn) return;
+    const aw = btn.dataset.toggleAward;
+    if (state.hiddenAwards.has(aw)) state.hiddenAwards.delete(aw);
+    else state.hiddenAwards.add(aw);
+    renderAll();
+  });
+  document.getElementById('legend-schools').addEventListener('click', e => {
+    const btn = e.target.closest('[data-toggle-school]');
+    if (!btn) return;
+    const sch = btn.dataset.toggleSchool;
+    if (state.hiddenSchools.has(sch)) state.hiddenSchools.delete(sch);
+    else state.hiddenSchools.add(sch);
+    renderAll();
+  });
+
+  // Chart mode buttons
+  document.querySelectorAll('[data-mode-target]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const t = btn.dataset.modeTarget;
+      state.chartModes[t] = btn.dataset.mode;
+      document.querySelectorAll(`[data-mode-target="${t}"]`).forEach(b => b.classList.toggle('active', b === btn));
+      renderAllCharts(getFilteredRecords());
+    });
+  });
+
+  // List mode tabs & sort
+  document.querySelectorAll('[data-list-mode]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.listMode = btn.dataset.listMode;
+      document.querySelectorAll('[data-list-mode]').forEach(b => {
+        b.classList.toggle('active', b === btn);
+        b.setAttribute('aria-selected', b === btn ? 'true' : 'false');
+      });
+      renderAwardsSection(getFilteredRecords());
+    });
+  });
+  document.getElementById('sort-select').addEventListener('change', e => {
+    state.sortBy = e.target.value;
+    renderAwardsSection(getFilteredRecords());
+  });
+  document.getElementById('group-by-year').addEventListener('change', e => {
+    state.groupByYear = e.target.checked;
+    renderAwardsSection(getFilteredRecords());
+  });
+
+  // =========================================================================
+  // 18. SUBTLE MONOCHROME CANVAS BACKGROUND & SCROLL REVEAL
+  // =========================================================================
+  (function initCanvasBg() {
+    const canvas = document.getElementById('bg-canvas');
+    const ctx = canvas.getContext('2d');
+    if (!ctx || prefersReducedMotion) return;
+    let w = 0, h = 0;
+    const pts = Array.from({ length: 28 }, () => ({
+      x: Math.random(), y: Math.random(),
+      vx: (Math.random() - 0.5) * 0.00018,
+      vy: (Math.random() - 0.5) * 0.00018
+    }));
+    function resize() {
+      w = canvas.width = window.innerWidth;
+      h = canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resize);
+    resize();
+    function tick() {
+      ctx.clearRect(0, 0, w, h);
+      ctx.strokeStyle = 'rgba(255,255,255,0.03)';
+      ctx.lineWidth = 1;
+      const step = 64;
+      for (let x = 0; x < w; x += step) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+      }
+      for (let y = 0; y < h; y += step) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+      }
+      ctx.fillStyle = 'rgba(255,255,255,0.18)';
+      pts.forEach(p => {
+        p.x = (p.x + p.vx + 1) % 1;
+        p.y = (p.y + p.vy + 1) % 1;
+        ctx.beginPath();
+        ctx.arc(p.x * w, p.y * h, 1.3, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  })();
+
+  function revealVisibleElements() {
+    const vh = window.innerHeight || document.documentElement.clientHeight || 800;
+    document.querySelectorAll('.reveal:not(.is-visible)').forEach(el => {
+      const rect = el.getBoundingClientRect();
+      if (rect.top <= vh + 120) {
+        el.classList.add('is-visible');
+      }
+    });
+  }
+
+  if ('IntersectionObserver' in window && !prefersReducedMotion) {
+    const obs = new IntersectionObserver(entries => {
+      entries.forEach(ent => {
+        if (ent.isIntersecting || ent.boundingClientRect.top <= (window.innerHeight || 800)) {
+          ent.target.classList.add('is-visible');
+          obs.unobserve(ent.target);
+        }
+      });
+    }, { threshold: 0, rootMargin: '120px 0px' });
+    document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+    window.addEventListener('scroll', revealVisibleElements, { passive: true });
+    window.addEventListener('resize', revealVisibleElements, { passive: true });
+    revealVisibleElements();
+    setTimeout(() => {
+      document.querySelectorAll('.reveal').forEach(el => el.classList.add('is-visible'));
+    }, 1200);
+  } else {
+    document.querySelectorAll('.reveal').forEach(el => el.classList.add('is-visible'));
+  }
+
+  // Footer generation date
+  document.getElementById('gen-date').textContent = new Date().toLocaleDateString('pt-BR');
+
+  // Boot
+  populateDropdownsForSource();
+  renderEstadualDedicated();
+  renderSchoolsSection();
+  renderAll();
+})();
+</script>
+</body>
+</html>
